@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latihan SKD CPNS — TWK, TIU, TKP</title>
+<meta name="description" content="Latihan SKD CPNS: soal TWK, TIU, TKP dengan pembahasan dan penilaian passing grade. Jalan di browser, tanpa akun.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- pratinjau link (WhatsApp/Telegram). Ganti USERNAME setelah repo GitHub dibuat -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Latihan SKD CPNS — TWK, TIU, TKP + Pembahasan">
+<meta property="og:description" content="110 soal SKD dengan pembahasan, cek passing grade, dan riwayat latihan. Jalan di browser, tanpa akun.">
+<meta property="og:image" content="https://USERNAME.github.io/skd-latihan/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <h1>Latihan SKD CPNS</h1>
+  <p>TWK &middot; TIU &middot; TKP &middot; pembahasan &middot; cek passing grade</p>
+</header>
+
+<main class="container">
+
+  <!-- ================= BERANDA ================= -->
+  <section id="view-home">
+    <div class="card">
+      <h2>Mulai Latihan</h2>
+      <label class="field-label" for="nameInput">Nama peserta (opsional)</label>
+      <input class="field" type="text" id="nameInput" maxlength="40" placeholder="Contoh: Budi" autocomplete="off">
+      <p class="note" id="bankInfo">Memuat bank soal...</p>
+      <div class="modes">
+        <button class="mode" id="btnFull">
+          <b>Simulasi Penuh</b>
+          <span>110 soal &middot; 30 TWK, 35 TIU, 45 TKP</span>
+        </button>
+        <button class="mode" id="btnShort">
+          <b>Latihan Singkat</b>
+          <span>30 soal &middot; 10 TWK, 10 TIU, 10 TKP</span>
+        </button>
+      </div>
+      <p class="note">
+        Soal diacak setiap sesi. Soal yang sudah pernah keluar tidak dipakai lagi sampai bank habis,
+        dan TIU hitungan dibuat baru setiap sesi.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Aturan Penilaian</h2>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Subtes</th><th>Soal</th><th>Nilai maks</th><th>Passing grade</th></tr></thead>
+        <tbody>
+          <tr><td>TWK</td><td>30</td><td>150</td><td>65</td></tr>
+          <tr><td>TIU</td><td>35</td><td>175</td><td>80</td></tr>
+          <tr><td>TKP</td><td>45</td><td>225</td><td>166</td></tr>
+          <tr><td><b>Total</b></td><td><b>110</b></td><td><b>550</b></td><td>ketiganya harus lolos</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="note">TWK/TIU: benar 5 poin, salah atau kosong 0. TKP: tiap pilihan berbobot 1&ndash;5.</p>
+    </div>
+
+    <div class="card">
+      <h2>Riwayat</h2>
+      <p class="note">Disimpan di browser ini saja, maksimal 20 latihan terakhir.</p>
+      <div id="histWrap"></div>
+      <p><button class="btn secondary" id="btnClearHist">Hapus Riwayat</button></p>
+    </div>
+
+    <div class="card">
+      <h2>Bank Soal</h2>
+      <p class="note" id="bankResetInfo"></p>
+      <p><button class="btn secondary" id="btnResetUsed">Reset Penanda Soal Terpakai</button></p>
+    </div>
+  </section>
+
+  <!-- ================= HASIL ================= -->
+  <section id="view-result" hidden>
+    <div class="card center">
+      <h2>Hasil Latihan</h2>
+      <div class="score" id="resTotal">0</div>
+      <p class="note" id="resMeta"></p>
+      <p id="resVerdict"></p>
+    </div>
+
+    <div class="card">
+      <h2>Nilai per Subtes</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Subtes</th><th>Soal</th><th>Benar</th><th>Nilai</th><th>Passing grade</th><th>Status</th></tr></thead>
+          <tbody id="resTable"></tbody>
+        </table>
+      </div>
+      <p class="note" id="resNote"></p>
+    </div>
+
+    <div class="card">
+      <h2>Pembahasan</h2>
+      <div class="filters">
+        <button class="filter active" data-filter="all">Semua soal</button>
+        <button class="filter" data-filter="wrong">Hanya yang salah</button>
+        <button class="filter" data-filter="empty">Tidak dijawab</button>
+        <button class="filter" data-filter="flag">Ditandai ragu-ragu</button>
+      </div>
+      <div id="review"></div>
+      <div class="nav">
+        <button class="btn" id="btnHome">Kembali</button>
+        <button class="btn secondary" id="btnRetake">Latihan Lagi</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ================= LAYAR UJIAN ================= -->
+<section id="view-exam" class="exam-wrap" hidden>
+  <div class="exam-top">
+    <div class="exam-title"><b id="examMode"></b></div>
+    <div class="exam-clock">Sisa waktu <b id="timer">00:00</b></div>
+  </div>
+  <div class="exam-sub">
+    <div class="exam-name" id="examName">Nama: &mdash;</div>
+    <div class="exam-flag" id="flagInfo">Ditandai ragu-ragu: 0</div>
+  </div>
+
+  <div class="exam-grid">
+    <div class="exam-main">
+      <div class="qmeta" id="qMeta"></div>
+      <p class="question" id="qText"></p>
+      <div id="qOpts"></div>
+    </div>
+
+    <aside class="exam-side">
+      <h3>Navigasi soal</h3>
+      <ul class="legend">
+        <li><i class="dot answered"></i>Terjawab</li>
+        <li><i class="dot flagged"></i>Ragu-ragu</li>
+        <li><i class="dot"></i>Belum</li>
+      </ul>
+      <div class="palette" id="palette"></div>
+      <p class="side-info" id="sideInfo"></p>
+    </aside>
+  </div>
+
+  <div class="exam-actions">
+    <button class="btn secondary" id="btnPrev">&larr; Sebelumnya</button>
+    <button class="btn secondary" id="btnFlag">Tandai ragu-ragu</button>
+    <button class="btn secondary" id="btnNext">Berikutnya &rarr;</button>
+    <button class="btn" id="btnSubmit">Selesai &amp; kirim</button>
+  </div>
+  <p class="exam-hint">Pintasan: tekan <b>A&ndash;E</b> untuk memilih jawaban, panah kiri dan kanan untuk pindah soal.</p>
+</section>
+
+<footer>
+  Latihan SKD pribadi &middot; bukan ujian resmi BKN &middot; bank soal hasil ekstraksi materi kisi-kisi
+</footer>
+
+<script src="questions.js"></script>
+<script src="generator.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

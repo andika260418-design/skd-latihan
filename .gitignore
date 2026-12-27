@@ -1,0 +1,7 @@
+node_modules/
+.freepi/
+# file sumber besar (PDF & hasil ekstraksi teks) — tidak perlu masuk repo
+sumber/*.pdf
+sumber/*.txt
+sumber/*.xml
+sumber/rows-*.json
