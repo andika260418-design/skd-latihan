@@ -159,6 +159,7 @@ tr:nth-child(even) td{background:#fbf6e8}
   border:2.5px solid var(--ink);background:#fff;box-shadow:3px 3px 0 var(--ink);
 }
 .field:focus{outline:3px solid var(--yellow);outline-offset:2px}
+select.field{cursor:pointer}
 
 @media (max-width:820px){
   .exam-grid{grid-template-columns:1fr}

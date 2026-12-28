@@ -7,9 +7,10 @@ dan riwayat latihan yang tersimpan di browser.
 ## Fitur
 
 - **Simulasi Penuh** — 110 soal (30 TWK, 35 TIU, 45 TKP), nilai maks 550.
-- **Latihan TWK** — 30 soal (maks 150), tanpa batas waktu.
-- **Latihan TIU** — 35 soal (maks 175); kekurangan bank diisi soal hitungan baru, tanpa batas waktu.
-- **Latihan TKP** — 45 soal (maks 225), tanpa batas waktu.
+- **Latihan TWK** — 30 soal (maks 150).
+- **Latihan TIU** — 35 soal (maks 175); kekurangan bank diisi soal hitungan baru.
+- **Latihan TKP** — 45 soal (maks 225).
+- Batas waktu latihan per-subtes dipilih sendiri di beranda (5–90 menit, atau tanpa batas waktu).
 - **Pembahasan** tiap soal, dengan filter: semua / hanya yang salah / tidak dijawab.
 - **Verdict passing grade** per subtes: TWK 65, TIU 80, TKP 166.
 - **Acak tiap sesi** — urutan soal dan opsi diacak; soal bank yang sudah pernah

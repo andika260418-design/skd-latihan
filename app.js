@@ -87,15 +87,15 @@ function startExam(mode) {
   state.cur = 0;
   state.submitted = false;
   state.startAt = Date.now();
-  state.deadline = MODES[mode].minutes
-    ? state.startAt + MODES[mode].minutes * 60000
-    : Infinity; // mode per-subtes tanpa batas waktu
+  // Simulasi Penuh = 100 menit; mode per-subtes memakai durasi pilihan user di beranda (0 = tanpa batas)
+  const mins = mode === "full" ? MODES[mode].minutes : Number($("durSelect").value) || 0;
+  state.deadline = mins ? state.startAt + mins * 60000 : Infinity;
   state.filter = "all";
   state.name = ($("nameInput").value || "").trim();
   store.set(NAME_KEY, state.name);
   $("examMode").textContent = `${MODES[mode].label} · SKD CPNS`;
   const clock = document.querySelector(".exam-clock");
-  if (clock) clock.hidden = !MODES[mode].minutes; // sembunyikan jam untuk mode per-subtes
+  if (clock) clock.hidden = !mins; // sembunyikan jam kalau tanpa batas waktu
   $("examName").textContent = "Nama: " + (state.name || "—");
   show("view-exam");
   renderQuestion();
@@ -105,7 +105,7 @@ function startExam(mode) {
 }
 
 function tick() {
-  if (state.mode !== "full") return; // hanya Simulasi Penuh yang memakai hitung mundur
+  if (!isFinite(state.deadline)) return; // tanpa batas waktu -> tidak ada hitung mundur
   const left = Math.max(0, Math.round((state.deadline - Date.now()) / 1000));
   const m = String(Math.floor(left / 60)).padStart(2, "0");
   const s = String(left % 60).padStart(2, "0");
@@ -366,3 +366,5 @@ bankInfo();
 renderHistory();
 $("nameInput").value = store.get(NAME_KEY, "") || "";
 $("nameInput").addEventListener("change", (e) => store.set(NAME_KEY, e.target.value.trim()));
+$("durSelect").value = String(store.get("skd-dur", 0));
+$("durSelect").addEventListener("change", (e) => store.set("skd-dur", Number(e.target.value)));
