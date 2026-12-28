@@ -108,6 +108,27 @@
 
     <div class="card">
       <h2>Pembahasan</h2>
+      <details class="ai-setup" id="aiSetup">
+        <summary>⚙️ Koneksi AI untuk “Tanya AI” (opsional — pakai kunci sendiri)</summary>
+        <div class="ai-fields">
+          <label class="field-label" for="aiProvider">Penyedia AI</label>
+          <select class="field" id="aiProvider">
+            <option value="gemini">Google Gemini (pilih ini kalau mau kuota gratis)</option>
+            <option value="openai">OpenAI</option>
+            <option value="groq">Groq</option>
+            <option value="openrouter">OpenRouter</option>
+          </select>
+          <label class="field-label" for="aiKey">Kunci API</label>
+          <input class="field" type="password" id="aiKey" placeholder="Tempel kunci API kamu di sini" autocomplete="off">
+          <label class="field-label" for="aiModel">Model (kosongkan = bawaan)</label>
+          <input class="field" type="text" id="aiModel" placeholder="">
+          <p class="note">
+            Kunci disimpan <b>hanya di browser ini</b> (localStorage) dan dikirim langsung ke penyedia pilihanmu —
+            situs ini punya server? Tidak. Ada? Tidak ada. Untuk kuota gratis, buat kunci di
+            <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a> → Get API key.
+          </p>
+        </div>
+      </details>
       <div class="filters">
         <button class="filter active" data-filter="all">Semua soal</button>
         <button class="filter" data-filter="wrong">Hanya yang salah</button>
@@ -187,6 +208,28 @@
     <div class="modal-actions">
       <button class="btn secondary" id="durCancel" type="button">Batal</button>
       <button class="btn" id="durStart" type="button">Mulai</button>
+    </div>
+  </div>
+</div>
+
+<!-- dialog tanya AI -->
+<div class="modal-backdrop" id="aiModal" hidden>
+  <div class="modal ai-modal">
+    <div class="ai-head">
+      <h3 id="aiTitle">Tanya AI</h3>
+      <button class="link-btn" id="aiClose" type="button">✕ Tutup</button>
+    </div>
+    <div class="ai-chat" id="aiChat"></div>
+    <div class="chips" id="aiChips">
+      <button class="chip" data-q="Kenapa jawaban kuncinya benar? Jelaskan argumennya." type="button">Kenapa kuncinya benar?</button>
+      <button class="chip" data-q="Beri cara cepat dan trik mengerjakan soal seperti ini." type="button">Trik cepat</button>
+      <button class="chip" data-q="Jelaskan konsep dasar yang diuji oleh soal ini." type="button">Konsep dasar</button>
+      <button class="chip" data-q="Buat 2 soal latihan serupa + kunci + pembahasan singkat." type="button">Soal serupa</button>
+    </div>
+    <p class="note" id="aiHint"></p>
+    <div class="ai-inputrow">
+      <input class="field" id="aiInput" type="text" placeholder="Tanya apa saja soal ini..." autocomplete="off">
+      <button class="btn" id="aiSend" type="button">Kirim</button>
     </div>
   </div>
 </div>

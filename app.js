@@ -18,6 +18,7 @@ const state = {
   startAt: 0, deadline: 0, timerId: null, filter: "all", view: null,
   submitted: false, name: "",
 };
+const aiState = { chat: new Map(), cur: -1 }; // riwayat chat per soal saat review
 
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const store = {
@@ -205,6 +206,7 @@ const modeLabel = (m) => (MODES[m] || { label: m === "short" ? "Latihan Singkat 
 
 function renderResult() {
   const { qs, answers, mode, at, live } = state.view;
+  aiState.chat.clear(); // riwayat chat AI di-reset untuk sesi hasil yang baru
   const res = (state.result = scoreExam(qs, answers));
   const maxTotal = res.twkQ * 5 + res.tiuQ * 5 + res.tkpQ * 5;
   // subtes yang benar-benar diikuti di sesi ini
@@ -276,7 +278,7 @@ function renderReview() {
     }).join("");
     const flagTag = state.view.flagged && state.view.flagged.has(i) ? " · ragu-ragu" : "";
     div.innerHTML =
-      `<div class="tag">Soal ${i + 1} · ${q.sec}${flagTag}</div>
+      `<div class="tag">Soal ${i + 1} · ${q.sec}${flagTag} <button class="link-btn" data-ai="${i}" type="button">💬 Tanya AI</button></div>
        <div class="rq">${escapeHtml(q.q)}</div>
        ${opts}
        <div class="exp"><b>Pembahasan:</b> ${escapeHtml(q.exp)}</div>`;
@@ -414,4 +416,180 @@ $("durStart").onclick = () => {
 };
 $("durCancel").onclick = closeDurModal;
 $("durModal").addEventListener("click", (e) => { if (e.target === $("durModal")) closeDurModal(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("durModal").hidden) closeDurModal(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (!$("durModal").hidden) closeDurModal();
+    if (!$("aiModal").hidden) $("aiModal").hidden = true;
+  }
+});
+
+// ---------- TANYA AI (opsional: pakai kunci API pribadi, tersimpan hanya di browser) ----------
+const AI_PROVIDERS = {
+  gemini: { label: "Google Gemini", model: "gemini-2.5-flash", send: sendGemini },
+  openai: { label: "OpenAI", model: "gpt-4o-mini", send: sendOpenAI },
+  groq: { label: "Groq", model: "llama-3.3-70b-versatile", send: sendOpenAI, base: "https://api.groq.com/openai/v1" },
+  openrouter: { label: "OpenRouter", model: "openai/gpt-4o-mini", send: sendOpenAI, base: "https://openrouter.ai/api/v1" },
+};
+
+async function sendOpenAI(messages, key, model, base) {
+  const r = await fetch((base || "https://api.openai.com/v1") + "/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+    body: JSON.stringify({ model, messages, temperature: 0.4 }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.error && j.error.message) || "HTTP " + r.status);
+  return j.choices[0].message.content;
+}
+
+async function sendGemini(messages, key, model) {
+  const sys = messages.find((m) => m.role === "system");
+  const contents = messages.filter((m) => m.role !== "system").map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{ text: m.content }],
+  }));
+  const body = {
+    contents,
+    generationConfig: { temperature: 0.4 },
+  };
+  if (sys) body.systemInstruction = { parts: [{ text: sys.content }] };
+  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.error && j.error.message) || "HTTP " + r.status);
+  const parts = j.candidates?.[0]?.content?.parts;
+  return (parts || []).map((p) => p.text || "").join("") || "(AI tidak memberi jawaban — coba ulang atau ganti model.)";
+}
+
+function aiCfg() {
+  return {
+    provider: $("aiProvider").value || "gemini",
+    key: ($("aiKey").value || "").trim(),
+    model: ($("aiModel").value || "").trim(),
+  };
+}
+function saveAiCfg() { store.set("skd-ai", aiCfg()); }
+function loadAiCfg() {
+  const c = store.get("skd-ai", {});
+  if (c.provider) $("aiProvider").value = c.provider;
+  if (c.key) $("aiKey").value = c.key;
+  if (c.model) $("aiModel").value = c.model;
+  updateAiPlaceholder();
+}
+function updateAiPlaceholder() {
+  const p = AI_PROVIDERS[$("aiProvider").value] || AI_PROVIDERS.gemini;
+  $("aiModel").placeholder = p.model;
+}
+
+function buildSystem(q, sel) {
+  const kunciIdx = q.sec === "TKP"
+    ? q.opts.reduce((b, o, oi) => (o.weight > q.opts[b].weight ? oi : b), 0)
+    : q.opts.findIndex((o) => o.correct);
+  return [
+    "Kamu pengajar persiapan SKD CPNS yang sabar dan jeli, berbahasa Indonesia yang mudah dipahami.",
+    "- Jelaskan MENGAPA kunci benar dan bagaimana pengecoh bekerja; jangan sekadar mengulang pembahasan resmi.",
+    "- Untuk TKP: jelaskan logika bobot (kenapa pilihan terbaik bernilai 5, bukan yang lain).",
+    "- Jawab ringkas dengan poin; kisaran 120-180 kata kecuali diminta lebih detail.",
+    "- Jangan mengarang fakta; kalau tidak yakin, katakan jujur.",
+    "",
+    "Konteks soal yang sedang didiskusikan:",
+    "Subtes: " + q.sec,
+    "Soal: " + q.q,
+    q.opts.map((o, oi) => "ABCDE"[oi] + ". " + o.text).join("\n"),
+    "Jawaban kunci: " + "ABCDE"[kunciIdx],
+    "Jawaban pengguna: " + (sel === undefined ? "(tidak dijawab)" : "ABCDE"[sel]),
+    "Pembahasan resmi: " + q.exp,
+  ].join("\n");
+}
+
+function openAiChat(i) {
+  aiState.cur = i;
+  const q = state.view.qs[i];
+  $("aiTitle").textContent = "Tanya AI — Soal " + (i + 1) + " · " + q.sec;
+  $("aiHint").textContent = aiCfg().key ? "" : "⚠️ Isi dulu kunci API di pengaturan 'Koneksi AI' — kunci tersimpan hanya di browser ini.";
+  if (!aiState.chat.has(i)) {
+    const kunci = q.sec === "TKP"
+      ? "Bobot terbaik: " + q.opts.reduce((b, o) => (o.weight > b.weight ? o : b)).text
+      : "Kunci: " + "ABCDE"[q.opts.findIndex((o) => o.correct)];
+    const intro = [
+      "**" + q.q + "**",
+      q.opts.map((o, oi) => "ABCDE"[oi] + ". " + o.text).join("\n"),
+      kunci,
+      "Pembahasan: " + q.exp,
+      "",
+      "— Mau mendalami bagian mana? Klik saran di bawah atau tulis sendiri.",
+    ].join("\n");
+    aiState.chat.set(i, [{ role: "assistant", text: intro }]);
+  }
+  $("aiModal").hidden = false;
+  renderAi();
+}
+
+function fmtAi(t) {
+  return escapeHtml(t).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+}
+
+function renderAi() {
+  const box = $("aiChat");
+  box.textContent = "";
+  (aiState.chat.get(aiState.cur) || []).forEach((m) => {
+    const d = document.createElement("div");
+    d.className = "msg " + m.role;
+    d.innerHTML = fmtAi(m.text);
+    box.appendChild(d);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+async function aiSend(text) {
+  const i = aiState.cur;
+  if (i < 0 || $("aiSend").disabled) return;
+  const msg = (text || "").trim();
+  if (!msg) return;
+  const cfg = aiCfg();
+  if (!cfg.key) {
+    $("aiHint").textContent = "⚠️ Isi dulu kunci API di pengaturan 'Koneksi AI' di atas — kunci tersimpan hanya di browser ini.";
+    return;
+  }
+  $("aiHint").textContent = "";
+  saveAiCfg(); // pastikan yang diketik di kolom kunci/model ikut tersimpan saat mulai bertanya
+  const provider = AI_PROVIDERS[cfg.provider] || AI_PROVIDERS.gemini;
+  const chat = aiState.chat.get(i);
+  chat.push({ role: "user", text: msg });
+  chat.push({ role: "assistant", text: "sedang berpikir..." });
+  renderAi();
+  $("aiSend").disabled = true;
+  try {
+    const q = state.view.qs[i];
+    const messages = [
+      { role: "system", content: buildSystem(q, state.view.answers[i]) },
+      ...chat.slice(0, -1).map((m) => ({ role: m.role, content: m.text })),
+    ];
+    const ans = await provider.send(messages, cfg.key, cfg.model || provider.model, provider.base);
+    chat[chat.length - 1].text = ans.trim() || "(jawaban kosong dari AI)";
+  } catch (err) {
+    const t = "⚠️ Gagal menghubungi AI: " + (err && err.message ? err.message : err);
+    chat[chat.length - 1].text = t + (/(401|403|API key|API_KEY|permission|PERMISSION)/.test(t) ? "\n\nCek lagi kunci API dan model di pengaturan." : "");
+  }
+  $("aiSend").disabled = false;
+  renderAi();
+}
+
+loadAiCfg();
+$("aiProvider").addEventListener("change", () => { updateAiPlaceholder(); saveAiCfg(); });
+["aiKey", "aiModel"].forEach((id) => $(id).addEventListener("change", saveAiCfg));
+$("review").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-ai]");
+  if (b) openAiChat(Number(b.dataset.ai));
+});
+$("aiClose").onclick = () => { $("aiModal").hidden = true; };
+$("aiModal").addEventListener("click", (e) => { if (e.target === $("aiModal")) $("aiModal").hidden = true; });
+$("aiChips").addEventListener("click", (e) => {
+  const c = e.target.closest(".chip");
+  if (c) { $("aiInput").value = c.dataset.q; $("aiSend").click(); }
+});
+$("aiSend").onclick = () => { const v = $("aiInput").value; $("aiInput").value = ""; aiSend(v); };
+$("aiInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { const v = $("aiInput").value; $("aiInput").value = ""; aiSend(v); } });

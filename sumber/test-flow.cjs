@@ -49,6 +49,18 @@ const { JSDOM } = require("jsdom");
     await new Promise((r) => setTimeout(r, 30));
   }
 
+  // uji panel Tanya AI (tanpa kunci -> hanya hint, tanpa jaringan)
+  const aiBtn = w.document.querySelector("#review button[data-ai]");
+  if (aiBtn) {
+    aiBtn.click();
+    await new Promise((r) => setTimeout(r, 30));
+    console.log("panel AI terbuka:", !$("aiModal").hidden, "| bubble konteks:", w.document.querySelectorAll("#aiChat .msg").length);
+    $("aiSend").click();
+    await new Promise((r) => setTimeout(r, 30));
+    console.log("tanpa kunci -> hint:", JSON.stringify($("aiHint").textContent.slice(0, 40)));
+    $("aiClose").click();
+  }
+
   console.log("\nriwayat tersimpan:", JSON.parse(w.localStorage.getItem("skd-hist-v1") || "[]").length);
   console.log("riwayat rows:", w.document.querySelectorAll("#histWrap tbody tr").length);
   console.log("bank info setelah 2 sesi:", $("bankInfo").textContent.slice(0, 160));
