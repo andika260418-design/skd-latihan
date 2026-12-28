@@ -31,6 +31,7 @@ const { JSDOM } = require("jsdom");
   // ---- 2. tidak dijawab semua ----
   $("btnHome").click();
   $("btnTKP").click();
+  if (!$("durModal").hidden) $("durStart").click();
   await new Promise((r) => setTimeout(r, 50));
   w.eval("state.answers = {}");
   const res2 = w.eval("scoreExam(state.questions, state.answers)");

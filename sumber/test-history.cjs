@@ -16,6 +16,7 @@ const { JSDOM } = require("jsdom");
 
   // sesi 1: latihan TWK, jawab opsi pertama semua
   $("btnTWK").click();
+  if (!$("durModal").hidden) $("durStart").click();
   await sleep(50);
   const n = w.document.querySelectorAll("#palette .pal").length;
   for (let i = 0; i < n; i++) {
@@ -31,6 +32,7 @@ const { JSDOM } = require("jsdom");
   // sesi 2: latihan TWK, semua benar
   $("btnHome").click();
   $("btnTWK").click();
+  if (!$("durModal").hidden) $("durStart").click();
   await sleep(50);
   const qs2 = w.eval("state.questions");
   for (let i = 0; i < qs2.length; i++) {

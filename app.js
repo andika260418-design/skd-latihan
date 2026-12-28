@@ -79,7 +79,7 @@ function bankInfo() {
     "Penanda ini membuat soal tidak diulang sampai bank habis. Reset kalau kamu ingin mengulang dari awal.";
 }
 
-function startExam(mode) {
+function startExam(mode, minsOverride) {
   state.mode = mode;
   state.questions = buildSession(mode);
   state.answers = {};
@@ -87,8 +87,8 @@ function startExam(mode) {
   state.cur = 0;
   state.submitted = false;
   state.startAt = Date.now();
-  // Simulasi Penuh = 100 menit; mode per-subtes memakai durasi pilihan user di beranda (0 = tanpa batas)
-  const mins = mode === "full" ? MODES[mode].minutes : Number($("durSelect").value) || 0;
+  // Simulasi Penuh = 100 menit; mode subtes memakai durasi yang dipilih user di dialog (0 = tanpa batas)
+  const mins = mode === "full" ? MODES[mode].minutes : (typeof minsOverride === "number" ? minsOverride : 0);
   state.deadline = mins ? state.startAt + mins * 60000 : Infinity;
   state.filter = "all";
   state.name = ($("nameInput").value || "").trim();
@@ -317,9 +317,9 @@ function renderHistory() {
 
 // ---------- event ----------
 $("btnFull").onclick = () => startExam("full");
-$("btnTWK").onclick = () => startExam("twk");
-$("btnTIU").onclick = () => startExam("tiu");
-$("btnTKP").onclick = () => startExam("tkp");
+$("btnTWK").onclick = () => openDurModal("twk");
+$("btnTIU").onclick = () => openDurModal("tiu");
+$("btnTKP").onclick = () => openDurModal("tkp");
 $("btnPrev").onclick = () => { if (state.cur > 0) { state.cur--; renderQuestion(); } };
 $("btnNext").onclick = () => { if (state.cur < state.questions.length - 1) { state.cur++; renderQuestion(); } };
 $("btnSubmit").onclick = () => submitExam(false);
@@ -329,7 +329,11 @@ $("btnFlag").onclick = () => {
   renderQuestion();
 };
 $("btnHome").onclick = () => { bankInfo(); renderHistory(); show("view-home"); };
-$("btnRetake").onclick = () => startExam(state.view ? state.view.mode : "full");
+$("btnRetake").onclick = () => {
+  const m = state.view ? state.view.mode : "full";
+  if (m === "full" || !m) startExam("full");
+  else openDurModal(m); // mode subtes: tanya ulang waktunya
+};
 $("histWrap").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-hist]");
   if (b) openHistory(Number(b.dataset.hist));
@@ -366,5 +370,45 @@ bankInfo();
 renderHistory();
 $("nameInput").value = store.get(NAME_KEY, "") || "";
 $("nameInput").addEventListener("change", (e) => store.set(NAME_KEY, e.target.value.trim()));
-$("durSelect").value = String(store.get("skd-dur", 0));
-$("durSelect").addEventListener("change", (e) => store.set("skd-dur", Number(e.target.value)));
+
+// ---------- dialog pilih batas waktu (mode subtes) ----------
+let pendingMode = null;
+function openDurModal(mode) {
+  pendingMode = mode;
+  $("durTitle").textContent = `Latihan ${mode.toUpperCase()} \u00b7 pilih batas waktu`;
+  const last = store.get("skd-dur", 0);
+  const chips = [...$("durChips").children];
+  const match = chips.find((c) => Number(c.dataset.dur) === last);
+  chips.forEach((c) => c.classList.toggle("active", c === match));
+  // pilihan custom tanpa chip (mis. 2 menit) tetap ditampilkan di kolom isi sendiri
+  $("durCustom").value = match || !last ? "" : String(last);
+  $("durModal").hidden = false;
+}
+function closeDurModal() { $("durModal").hidden = true; pendingMode = null; }
+function chosenMinutes() {
+  const custom = Number($("durCustom").value);
+  if (custom > 0) return Math.min(480, Math.round(custom));
+  const active = [...$("durChips").children].find((c) => c.classList.contains("active"));
+  return active ? Number(active.dataset.dur) : 0;
+}
+$("durChips").addEventListener("click", (e) => {
+  const c = e.target.closest(".dur-chip");
+  if (!c) return;
+  [...$("durChips").children].forEach((x) => x.classList.toggle("active", x === c));
+  $("durCustom").value = "";
+});
+$("durCustom").addEventListener("input", () => {
+  if ($("durCustom").value) [...$("durChips").children].forEach((c) => c.classList.remove("active"));
+});
+$("durCustom").addEventListener("keydown", (e) => { if (e.key === "Enter") $("durStart").click(); });
+$("durStart").onclick = () => {
+  if (!pendingMode) return;
+  const mins = chosenMinutes();
+  store.set("skd-dur", mins); // simpan pilihan terakhir untuk kali berikutnya
+  const mode = pendingMode;
+  closeDurModal();
+  startExam(mode, mins);
+};
+$("durCancel").onclick = closeDurModal;
+$("durModal").addEventListener("click", (e) => { if (e.target === $("durModal")) closeDurModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("durModal").hidden) closeDurModal(); });

@@ -20,6 +20,7 @@ const { JSDOM } = require("jsdom");
   for (const btn of ["btnTWK", "btnFull"]) {
     $("view-home").hidden = false;
     $(btn).click();
+    if (!$("durModal").hidden) $("durStart").click(); // mode subtes: konfirmasi dialog waktu (default)
     await new Promise((r) => setTimeout(r, 50));
     const n = w.document.querySelectorAll("#palette .pal").length;
     console.log(`\n[${btn}] soal:`, n, "| meta:", $("qMeta").textContent);

@@ -49,18 +49,6 @@
           <span>45 soal &middot; Karakteristik Pribadi &middot; maks 225</span>
         </button>
       </div>
-      <label class="field-label" for="durSelect">Batas waktu latihan per-subtes (TWK / TIU / TKP)</label>
-      <select class="field" id="durSelect">
-        <option value="0">Tanpa batas waktu</option>
-        <option value="5">5 menit</option>
-        <option value="10">10 menit</option>
-        <option value="15">15 menit</option>
-        <option value="20">20 menit</option>
-        <option value="30">30 menit</option>
-        <option value="45">45 menit</option>
-        <option value="60">60 menit</option>
-        <option value="90">90 menit</option>
-      </select>
       <p class="note">
         Soal diacak setiap sesi. Soal yang sudah pernah keluar tidak dipakai lagi sampai bank habis,
         dan TIU hitungan dibuat baru setiap sesi.
@@ -177,6 +165,30 @@
 <footer>
   Latihan SKD pribadi &middot; bukan ujian resmi BKN &middot; bank soal hasil ekstraksi materi kisi-kisi
 </footer>
+
+<!-- dialog pilih batas waktu untuk mode subtes -->
+<div class="modal-backdrop" id="durModal" hidden>
+  <div class="modal">
+    <h3 id="durTitle">Pilih batas waktu</h3>
+    <div class="dur-grid" id="durChips">
+      <button class="dur-chip" data-dur="0" type="button">Tanpa batas</button>
+      <button class="dur-chip" data-dur="5" type="button">5 menit</button>
+      <button class="dur-chip" data-dur="10" type="button">10 menit</button>
+      <button class="dur-chip" data-dur="15" type="button">15 menit</button>
+      <button class="dur-chip" data-dur="20" type="button">20 menit</button>
+      <button class="dur-chip" data-dur="30" type="button">30 menit</button>
+      <button class="dur-chip" data-dur="45" type="button">45 menit</button>
+      <button class="dur-chip" data-dur="60" type="button">60 menit</button>
+      <button class="dur-chip" data-dur="90" type="button">90 menit</button>
+    </div>
+    <label class="field-label" for="durCustom">Atau isi sendiri (menit)</label>
+    <input class="field" type="number" id="durCustom" min="1" max="480" inputmode="numeric" placeholder="contoh: 25">
+    <div class="modal-actions">
+      <button class="btn secondary" id="durCancel" type="button">Batal</button>
+      <button class="btn" id="durStart" type="button">Mulai</button>
+    </div>
+  </div>
+</div>
 
 <script src="questions.js"></script>
 <script src="generator.js"></script>
