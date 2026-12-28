@@ -4,7 +4,9 @@ const PG = { TWK: 65, TIU: 80, TKP: 166 };
 const COMP = { TWK: 30, TIU: 35, TKP: 45 }; // komposisi resmi
 const MODES = {
   full: { label: "Simulasi Penuh", count: { twk: 30, tiu: 35, tkp: 45 }, minutes: 100 },
-  short: { label: "Latihan Singkat", count: { twk: 10, tiu: 10, tkp: 10 }, minutes: 30 },
+  twk:  { label: "Latihan TWK", count: { twk: 30, tiu: 0, tkp: 0 }, minutes: 30 },
+  tiu:  { label: "Latihan TIU", count: { twk: 0, tiu: 35, tkp: 0 }, minutes: 35 },
+  tkp:  { label: "Latihan TKP", count: { twk: 0, tiu: 0, tkp: 45 }, minutes: 35 },
 };
 const USED_KEY = "skd-used-v1";
 const HIST_KEY = "skd-hist-v1";
@@ -190,40 +192,38 @@ function saveHistory(res) {
 }
 
 const fmtDate = (ts) => new Date(ts).toLocaleString("id-ID", { day: "2-digit", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+// label mode — mode lama ("short") yang tersimpan di riwayat tetap bisa ditampilkan
+const modeLabel = (m) => (MODES[m] || { label: m === "short" ? "Latihan Singkat (lama)" : m }).label;
 
 function renderResult() {
   const { qs, answers, mode, at, live } = state.view;
   const res = (state.result = scoreExam(qs, answers));
-  const short = mode === "short";
-  // proyeksi ke komposisi resmi untuk mode singkat
-  const proj = (sec) => Math.round((res[sec.toLowerCase()] / (res[sec.toLowerCase() + "Q"] * 5)) * COMP[sec] * 5);
-  const nilai = (sec) => (short ? proj(sec) : res[sec.toLowerCase()]);
-  const maxTotal = short ? 550 : res.twkQ * 5 + res.tiuQ * 5 + res.tkpQ * 5;
+  const maxTotal = res.twkQ * 5 + res.tiuQ * 5 + res.tkpQ * 5;
+  // subtes yang benar-benar diikuti di sesi ini
+  const tested = ["TWK", "TIU", "TKP"].filter((s) => res[s.toLowerCase() + "Q"] > 0);
 
-  $("resTotal").textContent = short ? nilai("TWK") + nilai("TIU") + nilai("TKP") : res.total;
-  const meta = short
-    ? `${MODES[mode].label} · ${qs.length} soal · nilai diproyeksikan ke skala 550`
-    : `${MODES[mode].label} · ${qs.length} soal · dari maksimal ${maxTotal}`;
-  $("resMeta").textContent = live ? meta : `Dari riwayat ${fmtDate(at)} · ${meta}`;
+  $("resTotal").textContent = res.total;
+  $("resMeta").textContent = live
+    ? `${modeLabel(mode)} · ${qs.length} soal · dari maksimal ${maxTotal}`
+    : `Dari riwayat ${fmtDate(at)} · ${modeLabel(mode)} · ${qs.length} soal · maks ${maxTotal}`;
 
-  const rows = ["TWK", "TIU", "TKP"].map((sec) => {
+  const rows = tested.map((sec) => {
     const k = sec.toLowerCase();
-    const n = nilai(sec);
+    const n = res[k];
     const ok = n >= PG[sec];
     const benar = sec === "TKP" ? "&mdash;" : res[k + "C"];
     return `<tr><td>${sec}</td><td>${res[k + "Q"]}</td><td>${benar}</td><td>${n}</td><td>${PG[sec]}</td>
       <td class="${ok ? "ok" : "no"}">${ok ? "LOLOS" : "BELUM"}</td></tr>`;
   });
   $("resTable").innerHTML = rows.join("");
-  $("resNote").textContent = short
-    ? "Mode singkat: nilai tiap subtes diproyeksikan ke jumlah soal resmi (30/35/45) agar bisa dibandingkan dengan passing grade. Nilai mentah: " +
-      `TWK ${res.twk}, TIU ${res.tiu}, TKP ${res.tkp}.`
-    : "Nilai mentah: " + `TWK ${res.twk}, TIU ${res.tiu}, TKP ${res.tkp}.`;
+  $("resNote").textContent =
+    `Nilai: ${tested.map((s) => `${s} ${res[s.toLowerCase()]}`).join(", ")}${tested.length < 3 ? ". Subtes yang tidak diikuti tidak dinilai." : "."}`;
 
-  const lolos = ["TWK", "TIU", "TKP"].every((sec) => nilai(sec) >= PG[sec]);
+  const lolos = tested.every((s) => res[s.toLowerCase()] >= PG[s]);
+  const detail = tested.map((s) => `${s} ${res[s.toLowerCase()]}`).join(", ");
   $("resVerdict").innerHTML = lolos
-    ? `<span class="verdict-ok">✓ Semua passing grade terpenuhi — TWK ${nilai("TWK")}, TIU ${nilai("TIU")}, TKP ${nilai("TKP")}.</span>`
-    : `<span class="verdict-no">✗ Belum lolos passing grade: ${["TWK", "TIU", "TKP"].filter((s) => nilai(s) < PG[s]).join(", ")}.</span>`;
+    ? `<span class="verdict-ok">✓ Passing grade terpenuhi — ${detail}.</span>`
+    : `<span class="verdict-no">✗ Belum lolos passing grade: ${tested.filter((s) => res[s.toLowerCase()] < PG[s]).join(", ")}.</span>`;
 
   renderReview();
   renderHistory();
@@ -302,7 +302,7 @@ function renderHistory() {
   wrap.innerHTML =
     `<div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Mode</th><th>Total</th><th>TWK</th><th>TIU</th><th>TKP</th><th>Soal</th></tr></thead><tbody>` +
     h.map((r, i) =>
-      `<tr><td>${fmtDate(r.at)}</td><td>${MODES[r.mode].label}</td><td><b>${r.total}</b></td>` +
+      `<tr><td>${fmtDate(r.at)}</td><td>${modeLabel(r.mode)}</td><td><b>${r.total}</b></td>` +
       `<td>${r.twk}</td><td>${r.tiu}</td><td>${r.tkp}</td>` +
       `<td>${r.detail ? `<button class="link-btn" data-hist="${i}">Lihat</button>` : `<span class="note">tidak tersimpan</span>`}</td></tr>`
     ).join("") +
@@ -312,7 +312,9 @@ function renderHistory() {
 
 // ---------- event ----------
 $("btnFull").onclick = () => startExam("full");
-$("btnShort").onclick = () => startExam("short");
+$("btnTWK").onclick = () => startExam("twk");
+$("btnTIU").onclick = () => startExam("tiu");
+$("btnTKP").onclick = () => startExam("tkp");
 $("btnPrev").onclick = () => { if (state.cur > 0) { state.cur--; renderQuestion(); } };
 $("btnNext").onclick = () => { if (state.cur < state.questions.length - 1) { state.cur++; renderQuestion(); } };
 $("btnSubmit").onclick = () => submitExam(false);

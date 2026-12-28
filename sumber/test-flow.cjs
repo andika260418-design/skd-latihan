@@ -17,7 +17,7 @@ const { JSDOM } = require("jsdom");
   const $ = (id) => w.document.getElementById(id);
   console.log("bank info:", $("bankInfo").textContent.slice(0, 90));
 
-  for (const btn of ["btnShort", "btnFull"]) {
+  for (const btn of ["btnTWK", "btnFull"]) {
     $("view-home").hidden = false;
     $(btn).click();
     await new Promise((r) => setTimeout(r, 50));

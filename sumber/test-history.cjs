@@ -14,8 +14,8 @@ const { JSDOM } = require("jsdom");
   const $ = (id) => w.document.getElementById(id);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  // sesi 1: latihan singkat, jawab opsi pertama semua
-  $("btnShort").click();
+  // sesi 1: latihan TWK, jawab opsi pertama semua
+  $("btnTWK").click();
   await sleep(50);
   const n = w.document.querySelectorAll("#palette .pal").length;
   for (let i = 0; i < n; i++) {
@@ -28,9 +28,9 @@ const { JSDOM } = require("jsdom");
   const meta1 = $("resMeta").textContent;
   console.log("sesi 1 -> total:", total1, "| meta:", meta1.slice(0, 60));
 
-  // sesi 2: latihan singkat, semua benar
+  // sesi 2: latihan TWK, semua benar
   $("btnHome").click();
-  $("btnShort").click();
+  $("btnTWK").click();
   await sleep(50);
   const qs2 = w.eval("state.questions");
   for (let i = 0; i < qs2.length; i++) {
