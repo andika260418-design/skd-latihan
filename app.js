@@ -4,9 +4,9 @@ const PG = { TWK: 65, TIU: 80, TKP: 166 };
 const COMP = { TWK: 30, TIU: 35, TKP: 45 }; // komposisi resmi
 const MODES = {
   full: { label: "Simulasi Penuh", count: { twk: 30, tiu: 35, tkp: 45 }, minutes: 100 },
-  twk:  { label: "Latihan TWK", count: { twk: 30, tiu: 0, tkp: 0 }, minutes: 30 },
-  tiu:  { label: "Latihan TIU", count: { twk: 0, tiu: 35, tkp: 0 }, minutes: 35 },
-  tkp:  { label: "Latihan TKP", count: { twk: 0, tiu: 0, tkp: 45 }, minutes: 35 },
+  twk:  { label: "Latihan TWK", count: { twk: 30, tiu: 0, tkp: 0 }, minutes: 0 },
+  tiu:  { label: "Latihan TIU", count: { twk: 0, tiu: 35, tkp: 0 }, minutes: 0 },
+  tkp:  { label: "Latihan TKP", count: { twk: 0, tiu: 0, tkp: 45 }, minutes: 0 },
 };
 const USED_KEY = "skd-used-v1";
 const HIST_KEY = "skd-hist-v1";
@@ -87,11 +87,15 @@ function startExam(mode) {
   state.cur = 0;
   state.submitted = false;
   state.startAt = Date.now();
-  state.deadline = state.startAt + MODES[mode].minutes * 60000;
+  state.deadline = MODES[mode].minutes
+    ? state.startAt + MODES[mode].minutes * 60000
+    : Infinity; // mode per-subtes tanpa batas waktu
   state.filter = "all";
   state.name = ($("nameInput").value || "").trim();
   store.set(NAME_KEY, state.name);
   $("examMode").textContent = `${MODES[mode].label} · SKD CPNS`;
+  const clock = document.querySelector(".exam-clock");
+  if (clock) clock.hidden = !MODES[mode].minutes; // sembunyikan jam untuk mode per-subtes
   $("examName").textContent = "Nama: " + (state.name || "—");
   show("view-exam");
   renderQuestion();
@@ -101,6 +105,7 @@ function startExam(mode) {
 }
 
 function tick() {
+  if (state.mode !== "full") return; // hanya Simulasi Penuh yang memakai hitung mundur
   const left = Math.max(0, Math.round((state.deadline - Date.now()) / 1000));
   const m = String(Math.floor(left / 60)).padStart(2, "0");
   const s = String(left % 60).padStart(2, "0");
