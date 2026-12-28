@@ -20,6 +20,7 @@
 <header class="hero">
   <h1>Latihan SKD CPNS</h1>
   <p>TWK &middot; TIU &middot; TKP &middot; pembahasan &middot; cek passing grade</p>
+  <div class="notice">Latihan pribadi, bukan ujian resmi BKN. Data disimpan di browser ini saja, tanpa akun.</div>
 </header>
 
 <main class="container">
@@ -35,18 +36,22 @@
         <button class="mode" id="btnFull">
           <b>Simulasi Penuh</b>
           <span>110 soal &middot; 30 TWK, 35 TIU, 45 TKP</span>
+          <span class="maks">Maks 550</span>
         </button>
         <button class="mode" id="btnTWK">
           <b>Latihan TWK</b>
-          <span>30 soal &middot; Wawasan Kebangsaan &middot; maks 150</span>
+          <span>30 soal &middot; Wawasan Kebangsaan</span>
+          <span class="maks">Maks 150</span>
         </button>
         <button class="mode" id="btnTIU">
           <b>Latihan TIU</b>
-          <span>35 soal &middot; Intelegensia Umum &middot; maks 175</span>
+          <span>35 soal &middot; Intelegensia Umum</span>
+          <span class="maks">Maks 175</span>
         </button>
         <button class="mode" id="btnTKP">
           <b>Latihan TKP</b>
-          <span>45 soal &middot; Karakteristik Pribadi &middot; maks 225</span>
+          <span>45 soal &middot; Karakteristik Pribadi</span>
+          <span class="maks">Maks 225</span>
         </button>
       </div>
       <p class="note">
@@ -59,7 +64,7 @@
     <div class="card">
       <h2>Aturan Penilaian</h2>
       <div class="table-wrap">
-      <table>
+      <table id="pgTable">
         <thead><tr><th>Subtes</th><th>Soal</th><th>Nilai maks</th><th>Passing grade</th></tr></thead>
         <tbody>
           <tr><td>TWK</td><td>30</td><td>150</td><td>65</td></tr>
