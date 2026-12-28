@@ -7,9 +7,9 @@ dan riwayat latihan yang tersimpan di browser.
 ## Fitur
 
 - **Simulasi Penuh** — 110 soal (30 TWK, 35 TIU, 45 TKP), nilai maks 550.
-- **Latihan TWK** — 30 soal (maks 150).
-- **Latihan TIU** — 35 soal (maks 175); kekurangan bank diisi soal hitungan baru.
-- **Latihan TKP** — 45 soal (maks 225).
+- **Latihan TWK** — 30 soal (maks 150): sebagian bank PDF, sisanya soal baru generator (Pancasila, UUD 1945, NKRI, bela negara, integritas, bahasa).
+- **Latihan TIU** — 35 soal (maks 175): bank PDF +generator hitungan & verbal (sinonim/antonim/analogi/kata baku) yang dibuat baru tiap sesi.
+- **Latihan TKP** — 45 soal (maks 225): bank PDF + template situasi ASN baru tiap sesi (pelayanan publik, jejaring kerja, sosial budaya, TIK, profesionalisme, anti-radikalisme).
 - Batas waktu subtes ditanyakan lewat dialog saat menu TWK/TIU/TKP diklik: pilih preset (5–90 menit), isi sendiri, atau tanpa batas waktu.
 - **Pembahasan** tiap soal, dengan filter: semua / hanya yang salah / tidak dijawab.
 - **Verdict passing grade** per subtes: TWK 65, TIU 80, TKP 166.

@@ -49,17 +49,21 @@ function toSession(raw, sec) {
   return { sec, q: raw.q, opts, exp: raw.exp, id: raw.id || "gen" };
 }
 
+const CAP = { twk: 12, tiu: 12, tkp: 15 }; // porsi maks soal bank PDF per sesi, sisanya dibuat generator
+
 function buildSession(mode) {
   const u = used();
   const n = MODES[mode].count;
-  const twk = takeFromBank("twk", n.twk, u).map((r) => toSession(r, "TWK"));
-  const tkp = takeFromBank("tkp", n.tkp, u).map((r) => toSession(r, "TKP"));
-  const tiuBank = takeFromBank("tiu", n.tiu, u).map((r) => toSession(r, "TIU"));
-  const kurang = n.tiu - tiuBank.length;
-  const gen = kurang > 0 ? window.SKD_GEN.generate(kurang).map((r) => toSession(r, "TIU")) : [];
+  const G = window.SKD_GEN;
+  const twk = takeFromBank("twk", Math.min(n.twk, CAP.twk), u).map((r) => toSession(r, "TWK"));
+  if (twk.length < n.twk) twk.push(...G.generateTWK(n.twk - twk.length).map((r) => toSession(r, "TWK")));
+  const tiu = takeFromBank("tiu", Math.min(n.tiu, CAP.tiu), u).map((r) => toSession(r, "TIU"));
+  if (tiu.length < n.tiu) tiu.push(...G.generate(n.tiu - tiu.length).map((r) => toSession(r, "TIU")));
+  const tkp = takeFromBank("tkp", Math.min(n.tkp, CAP.tkp), u).map((r) => toSession(r, "TKP"));
+  if (tkp.length < n.tkp) tkp.push(...G.generateTKP(n.tkp - tkp.length).map((r) => toSession(r, "TKP")));
   saveUsed(u);
-  // TIU bank + generated digabung lalu diacak; blok TWK dulu, lalu TIU, lalu TKP
-  return [...shuffle(twk), ...shuffle([...tiuBank, ...gen]), ...shuffle(tkp)];
+  // urutan sesuai ujian resmi: blok TWK, lalu TIU, lalu TKP
+  return [...shuffle(twk), ...shuffle(tiu), ...shuffle(tkp)];
 }
 
 // ---------- tampilan ----------
@@ -72,9 +76,8 @@ function bankInfo() {
   const u = used();
   const left = (sec) => BANK[sec].length - u[sec].filter((i) => i < BANK[sec].length).length;
   $("bankInfo").textContent =
-    `Bank soal: ${BANK.twk.length} TWK, ${BANK.tiu.length} TIU, ${BANK.tkp.length} TKP. ` +
-    `Soal bank yang belum terpakai — TWK ${left("twk")}, TIU ${left("tiu")}, TKP ${left("tkp")}. ` +
-    `Kekurangan TIU diisi soal hitungan baru tiap sesi.`;
+    `Bank PDF: ${BANK.twk.length} TWK, ${BANK.tiu.length} TIU, ${BANK.tkp.length} TKP. ` +
+    `Tiap sesi memakai sebagian bank (12 TWK, 12 TIU, 15 TKP) dan sisanya dibuat baru oleh generator sesuai kisi-kisi SKD.`;
   $("bankResetInfo").textContent =
     "Penanda ini membuat soal tidak diulang sampai bank habis. Reset kalau kamu ingin mengulang dari awal.";
 }
