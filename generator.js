@@ -468,6 +468,15 @@
       return out;
     },
     generateTWK,
+    // hanya numerik (dipakai modul kisi.js untuk campuran baru)
+    generateNumerik(n) {
+      const out = []; let last = -1;
+      for (let i = 0; i < n; i++) {
+        let idx; do { idx = Math.floor(Math.random() * TEMPLATES.length); } while (idx === last && TEMPLATES.length > 1);
+        last = idx; out.push(TEMPLATES[idx]());
+      }
+      return out;
+    },
     generateTKP,
   };
 })();
