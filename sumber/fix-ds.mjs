@@ -1,0 +1,10 @@
+import fs from "node:fs";
+let s = fs.readFileSync("kisi.js", "utf8");
+const BS = String.fromCharCode(92);
+const NL = BS + "n";
+const re = /    return \{ q: q \+ "[\s\S]*?\(2\) " \+ p2, opts, ans: idxBenar, exp \};/;
+if (!re.test(s)) throw new Error("baris rusak tidak ketemu");
+const fix = '    return { q: q + "' + NL + NL + 'Pernyataan:' + NL + '(1) " + p1 + "' + NL + '(2) " + p2, opts, ans: idxBenar, exp };';
+s = s.replace(re, fix);
+fs.writeFileSync("kisi.js", s);
+console.log("diperbaiki");
