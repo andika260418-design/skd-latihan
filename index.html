@@ -13,7 +13,7 @@
 <meta property="og:description" content="110 soal SKD dengan pembahasan, cek passing grade, dan riwayat latihan. Jalan di browser, tanpa akun.">
 <meta property="og:image" content="https://andika260418-design.github.io/skd-latihan/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <script>(function(){try{if(localStorage.getItem("skd-theme")==="dark")document.documentElement.classList.add("dark");}catch(e){}})();</script>
 </head>
 <body>
@@ -130,9 +130,11 @@
           <input class="field" type="text" id="aiModel" placeholder="">
           <p class="note">
             Kunci disimpan <b>hanya di browser ini</b> (localStorage) dan dikirim langsung ke penyedia pilihanmu —
-            situs ini punya server? Tidak. Ada? Tidak ada. Untuk kuota gratis, buat kunci di
-            <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a> → Get API key.
+            situs ini statis, tanpa server perantara. Untuk kuota gratis, buat kunci di
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>
+            → <b>Create API key</b>.
           </p>
+          <p><button class="btn secondary" id="aiTestBtn" type="button">Tes koneksi</button> <span class="note" id="aiTestMsg"></span></p>
         </div>
       </details>
       <div class="filters">
@@ -237,15 +239,16 @@
       <input class="field" id="aiInput" type="text" placeholder="Tanya apa saja soal ini..." autocomplete="off">
       <button class="btn" id="aiSend" type="button">Kirim</button>
     </div>
+    <p class="note"><button class="link-btn" id="aiSetupBtn" type="button">⚙ Atur Koneksi AI (kunci API)</button></p>
   </div>
 </div>
 
-<script src="questions.js?v=10"></script>
-<script src="generator.js?v=10"></script>
-<script src="kisi.js?v=10"></script>
-<script src="kisi-tiu2.js?v=10"></script>
-<script src="figural.js?v=10"></script>
-<script src="komposisi-tiu.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="questions.js?v=11"></script>
+<script src="generator.js?v=11"></script>
+<script src="kisi.js?v=11"></script>
+<script src="kisi-tiu2.js?v=11"></script>
+<script src="figural.js?v=11"></script>
+<script src="komposisi-tiu.js?v=11"></script>
+<script src="app.js?v=11"></script>
 <script>(function(){const b=document.getElementById("btnTheme");if(!b)return;const ic=()=>document.documentElement.classList.contains("dark")?"☀️":"🌙";b.textContent=ic();b.title=document.documentElement.classList.contains("dark")?"Ubah ke mode terang":"Ubah ke mode gelap";b.addEventListener("click",()=>{const d=document.documentElement.classList.toggle("dark");try{localStorage.setItem("skd-theme",d?"dark":"light");}catch(e){}b.textContent=ic();b.title=d?"Ubah ke mode terang":"Ubah ke mode gelap";});})();</script></body>
 </html>

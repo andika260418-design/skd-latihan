@@ -464,7 +464,7 @@ document.addEventListener("keydown", (e) => {
 
 // ---------- TANYA AI (opsional: pakai kunci API pribadi, tersimpan hanya di browser) ----------
 const AI_PROVIDERS = {
-  gemini: { label: "Google Gemini", model: "gemini-2.5-flash", send: sendGemini },
+  gemini: { label: "Google Gemini", model: "gemini-3.8-flash", send: sendGemini },
   openai: { label: "OpenAI", model: "gpt-4o-mini", send: sendOpenAI },
   groq: { label: "Groq", model: "llama-3.3-70b-versatile", send: sendOpenAI, base: "https://api.groq.com/openai/v1" },
   openrouter: { label: "OpenRouter", model: "openai/gpt-4o-mini", send: sendOpenAI, base: "https://openrouter.ai/api/v1" },
@@ -483,10 +483,14 @@ async function sendOpenAI(messages, key, model, base) {
 
 async function sendGemini(messages, key, model) {
   const sys = messages.find((m) => m.role === "system");
-  const contents = messages.filter((m) => m.role !== "system").map((m) => ({
-    role: m.role === "assistant" ? "model" : "user",
-    parts: [{ text: m.content }],
-  }));
+  const contents = [];
+  messages.filter((m) => m.role !== "system").forEach((m) => {
+    const role = m.role === "assistant" ? "model" : "user";
+    if (!contents.length && role !== "user") return;
+    const last = contents[contents.length - 1];
+    if (last && last.role === role) last.parts[0].text += "\n\n" + m.content;
+    else contents.push({ role, parts: [{ text: m.content }] });
+  });
   const body = {
     contents,
     generationConfig: { temperature: 0.4 },
@@ -617,9 +621,39 @@ async function aiSend(text) {
   renderAi();
 }
 
+async function aiTestConnection() {
+  const cfg = aiCfg();
+  const out = $("aiTestMsg");
+  if (!cfg.key) { out.textContent = "Isi kunci API dulu."; return; }
+  saveAiCfg();
+  const provider = AI_PROVIDERS[cfg.provider] || AI_PROVIDERS.gemini;
+  const btn = $("aiTestBtn");
+  btn.disabled = true;
+  out.textContent = "Menguji koneksi...";
+  try {
+    const ans = await provider.send(
+      [{ role: "user", content: "Balas persis dengan satu kata: OK" }],
+      cfg.key, cfg.model || provider.model, provider.base
+    );
+    out.textContent = "✅ Terhubung. Jawaban uji: " + String(ans).trim().slice(0, 80);
+  } catch (err) {
+    out.textContent = "❌ Gagal: " + (err && err.message ? err.message : err);
+  }
+  btn.disabled = false;
+}
+
 loadAiCfg();
 $("aiProvider").addEventListener("change", () => { updateAiPlaceholder(); saveAiCfg(); });
 ["aiKey", "aiModel"].forEach((id) => $(id).addEventListener("change", saveAiCfg));
+$("aiTestBtn").addEventListener("click", aiTestConnection);
+$("aiSetupBtn").addEventListener("click", () => {
+  $("aiModal").hidden = true;
+  const box = $("aiSetup");
+  box.open = true;
+  if (box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "center" });
+  const key = $("aiKey");
+  if (key.focus) key.focus();
+});
 $("review").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-ai]");
   if (b) openAiChat(Number(b.dataset.ai));

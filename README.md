@@ -25,6 +25,9 @@ dan riwayat latihan yang tersimpan di browser.
   lengkap dengan gambar dan pembahasan.
 - **Riwayat** 20 latihan terakhir di perangkat ini; 4 terakhir menyimpan soal + jawaban,
   jadi bisa dibuka lagi lewat tombol **Lihat** (nilai, status passing grade, dan pembahasan).
+- **Tanya AI** (opsional, pakai kunci API sendiri) — di pembahasan tiap soal ada tombol
+  **Tanya AI** untuk mendiskusikan soal dengan Google Gemini (ada kuota gratis), OpenAI,
+  Groq, atau OpenRouter. Lihat bagian [Tanya AI](#tanya-ai-opsional).
 
 ## Penilaian
 
@@ -68,6 +71,21 @@ Cukup buka `index.html`. Kalau ingin lewat server:
 npm run serve     # http://localhost:5173
 ```
 
+## Tanya AI (opsional)
+
+Fitur Tanya AI memakai kunci API milikmu sendiri; tidak ada kunci yang ditanam di situs
+maupun server perantara.
+
+1. Buat kunci gratis di [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
+   (login akun Google → **Create API key**).
+2. Selesaikan satu latihan, lalu di bagian **Pembahasan** buka
+   **Koneksi AI untuk "Tanya AI"**, pilih **Google Gemini**, tempel kunci, klik **Tes koneksi**.
+3. Klik **Tanya AI** pada soal mana pun di pembahasan.
+
+Kunci disimpan hanya di `localStorage` browser ini dan dikirim langsung dari browser ke
+penyedia AI. Model bawaan Gemini adalah `gemini-3.8-flash`; kolom **Model** bisa diisi nama
+model lain. Penyedia lain (OpenAI, Groq, OpenRouter) membutuhkan kunci masing-masing.
+
 ## Deploy ke GitHub Pages
 
 Semua file statis, tanpa build:
@@ -99,7 +117,7 @@ sumber/           skrip & data ekstraksi PDF (tidak dipakai saat aplikasi jalan)
 
 ## Catatan
 
-- Tidak ada leaderboard, tidak ada data yang dikirim ke mana pun.
+- Tidak ada leaderboard; tanpa fitur Tanya AI, tidak ada data yang dikirim ke mana pun.
 - Bank TIU dari PDF yang bisa dipakai sebagai teks ada 13 soal — soal
   bergambar/tabel dari PDF dilewati dan digantikan generator figural SVG.
 - Sumber soal: `sumber/twk.pdf`, `sumber/tiu.pdf`, `sumber/tkp.pdf`.
