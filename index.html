@@ -13,7 +13,7 @@
 <meta property="og:description" content="110 soal SKD dengan pembahasan, cek passing grade, dan riwayat latihan. Jalan di browser, tanpa akun.">
 <meta property="og:image" content="https://andika260418-design.github.io/skd-latihan/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=10">
 <script>(function(){try{if(localStorage.getItem("skd-theme")==="dark")document.documentElement.classList.add("dark");}catch(e){}})();</script>
 </head>
 <body>
@@ -46,7 +46,7 @@
         </button>
         <button class="mode" id="btnTIU">
           <b>Latihan TIU</b>
-          <span>35 soal &middot; Intelegensia Umum</span>
+          <span>35 soal &middot; 12 verbal, 14 numerik, 9 figural</span>
           <span class="maks">Maks 175</span>
         </button>
         <button class="mode" id="btnTKP">
@@ -57,8 +57,8 @@
       </div>
       <p class="note">
         Soal diacak setiap sesi. Sebagian soal berasal dari bank PDF, sisanya dibuat baru tiap sesi
-        oleh generator sesuai kisi-kisi resmi SKD (TIU hitungan &amp; verbal, TWK pilar kebangsaan,
-        TKP situasi kerja ASN).
+        oleh generator sesuai kisi-kisi resmi SKD (TIU verbal&ndash;numerik&ndash;figural dengan komposisi tetap,
+        TWK pilar kebangsaan, TKP situasi kerja ASN).
       </p>
     </div>
 
@@ -165,7 +165,7 @@
   <div class="exam-grid">
     <div class="exam-main">
       <div class="qmeta" id="qMeta"></div>
-      <p class="question" id="qText"></p>
+      <div class="question" id="qText"></div>
       <div id="qOpts"></div>
     </div>
 
@@ -240,10 +240,12 @@
   </div>
 </div>
 
-<script src="questions.js?v=8"></script>
-<script src="generator.js?v=8"></script>
-<script src="kisi.js?v=8"></script>
-<script src="kisi-tiu2.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="questions.js?v=10"></script>
+<script src="generator.js?v=10"></script>
+<script src="kisi.js?v=10"></script>
+<script src="kisi-tiu2.js?v=10"></script>
+<script src="figural.js?v=10"></script>
+<script src="komposisi-tiu.js?v=10"></script>
+<script src="app.js?v=10"></script>
 <script>(function(){const b=document.getElementById("btnTheme");if(!b)return;const ic=()=>document.documentElement.classList.contains("dark")?"☀️":"🌙";b.textContent=ic();b.title=document.documentElement.classList.contains("dark")?"Ubah ke mode terang":"Ubah ke mode gelap";b.addEventListener("click",()=>{const d=document.documentElement.classList.toggle("dark");try{localStorage.setItem("skd-theme",d?"dark":"light");}catch(e){}b.textContent=ic();b.title=d?"Ubah ke mode terang":"Ubah ke mode gelap";});})();</script></body>
 </html>

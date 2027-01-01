@@ -46,11 +46,44 @@ function toSession(raw, sec) {
     const opts = shuffle(raw.opts.map((o) => ({ text: o.t, weight: o.w })));
     return { sec, q: raw.q, opts, exp: raw.exp, id: raw.id || "gen" };
   }
-  const opts = shuffle(raw.opts.map((t, i) => ({ text: t, correct: i === raw.ans })));
-  return { sec, q: raw.q, opts, exp: raw.exp, id: raw.id || "gen" };
+  const opts = shuffle(raw.opts.map((o, i) => (typeof o === "string"
+    ? { text: o, correct: i === raw.ans }
+    : { text: o.text, fig: o.fig, correct: i === raw.ans })));
+  return { sec, q: raw.q, fig: raw.fig, kat: raw.kat, opts, exp: raw.exp, id: raw.id || "gen" };
 }
 
-const CAP = { twk: 12, tiu: 12, tkp: 15 }; // porsi maks soal bank PDF per sesi, sisanya dibuat generator
+const CAP = { twk: 12, tkp: 15 }; // porsi maks soal bank PDF per sesi (TWK/TKP), sisanya dibuat generator
+
+// TIU memakai komposisi tetap (komposisi-tiu.js): 12 verbal, 14 numerik, 9 figural.
+// Soal bank PDF dipakai lebih dulu sesuai kategori (kat), sisanya dibuat generator.
+function buildTiu(n, u) {
+  if (!n) return [];
+  const bank = BANK.tiu || [];
+  const K = window.SKD_TIU;
+  if (!K) { // cadangan kalau komposisi-tiu.js tidak termuat
+    const out = takeFromBank("tiu", Math.min(n, 12), u).map((r) => toSession(r, "TIU"));
+    if (out.length < n) out.push(...window.SKD_GEN.generate(n - out.length).map((r) => toSession(r, "TIU")));
+    return out;
+  }
+  const plan = K.scaledPlan(n);
+  const out = [];
+  K.URUTAN.forEach((cat) => {
+    let need = plan[cat] || 0;
+    if (!need) return;
+    let avail = bank.map((_, i) => i).filter((i) => bank[i].kat === cat && !u.tiu.includes(i));
+    if (avail.length < need) { // bank kategori ini habis: reset penanda kategori ini saja
+      u.tiu = u.tiu.filter((i) => !(bank[i] && bank[i].kat === cat));
+      avail = bank.map((_, i) => i).filter((i) => bank[i].kat === cat);
+    }
+    shuffle(avail).slice(0, Math.min(need, avail.length)).forEach((i) => {
+      u.tiu.push(i);
+      out.push(toSession({ ...bank[i], kat: cat, id: "tiu" + i }, "TIU"));
+      need--;
+    });
+    if (need > 0) out.push(...K.build(cat, need).map((r) => toSession(r, "TIU")));
+  });
+  return out;
+}
 
 function buildSession(mode) {
   const u = used();
@@ -58,8 +91,7 @@ function buildSession(mode) {
   const G = window.SKD_GEN;
   const twk = takeFromBank("twk", Math.min(n.twk, CAP.twk), u).map((r) => toSession(r, "TWK"));
   if (twk.length < n.twk) twk.push(...G.generateTWK(n.twk - twk.length).map((r) => toSession(r, "TWK")));
-  const tiu = takeFromBank("tiu", Math.min(n.tiu, CAP.tiu), u).map((r) => toSession(r, "TIU"));
-  if (tiu.length < n.tiu) tiu.push(...G.generate(n.tiu - tiu.length).map((r) => toSession(r, "TIU")));
+  const tiu = buildTiu(n.tiu, u);
   const tkp = takeFromBank("tkp", Math.min(n.tkp, CAP.tkp), u).map((r) => toSession(r, "TKP"));
   if (tkp.length < n.tkp) tkp.push(...G.generateTKP(n.tkp - tkp.length).map((r) => toSession(r, "TKP")));
   saveUsed(u);
@@ -78,7 +110,10 @@ function bankInfo() {
   const left = (sec) => BANK[sec].length - u[sec].filter((i) => i < BANK[sec].length).length;
   $("bankInfo").textContent =
     `Bank PDF: ${BANK.twk.length} TWK, ${BANK.tiu.length} TIU, ${BANK.tkp.length} TKP. ` +
-    `Tiap sesi memakai sebagian bank (12 TWK, 12 TIU, 15 TKP) dan sisanya dibuat baru oleh generator sesuai kisi-kisi SKD.`;
+    `Komposisi TIU tetap: 12 verbal (4 silogisme, 4 penalaran induktif, 4 penalaran analitis), ` +
+    `14 numerik (4 berhitung, 4 deret, 3 perbandingan kuantitatif, 3 soal cerita), ` +
+    `9 figural (3 serial, 3 analogi, 3 matriks). ` +
+    `Tiap sesi memakai sebagian bank (12 TWK, 15 TKP; TIU dari bank sesuai kategori) dan sisanya dibuat generator sesuai kisi-kisi SKD.`;
   $("bankResetInfo").textContent =
     "Penanda ini membuat soal tidak diulang sampai bank habis. Reset kalau kamu ingin mengulang dari awal.";
 }
@@ -125,14 +160,15 @@ function tick() {
 function renderQuestion() {
   const q = state.questions[state.cur];
   $("qMeta").textContent = `Soal ${state.cur + 1} dari ${state.questions.length}`;
-  $("qText").textContent = q.q;
+  $("qText").innerHTML = escapeHtml(q.q) + (q.fig ? `<div class="qfig">${q.fig}</div>` : "");
   const box = $("qOpts");
   box.textContent = "";
   q.opts.forEach((o, i) => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "opt" + (state.answers[state.cur] === i ? " selected" : "");
-    b.innerHTML = `<span class="ltr">${"ABCDE"[i]}</span><span>${escapeHtml(o.text)}</span>`;
+    const body = o.fig ? `<span class="figbox optfig">${o.fig}</span>` : escapeHtml(o.text);
+    b.innerHTML = `<span class="ltr">${"ABCDE"[i]}</span><span class="optbody">${body}</span>`;
     b.onclick = () => { state.answers[state.cur] = i; renderQuestion(); };
     box.appendChild(b);
   });
@@ -274,12 +310,15 @@ function renderReview() {
       const isKey = q.sec === "TKP" ? o.weight === 5 : o.correct;
       const cls = isSel ? (isKey ? "correct" : "wrong") : isKey ? "correct" : "";
       const w = q.sec === "TKP" ? `<span class="rw">${o.weight} poin</span>` : "";
-      return `<div class="ro ${cls}">${"ABCDE"[oi]}. ${escapeHtml(o.text)}${w}</div>`;
+      const body = o.fig
+        ? `<span class="robody"><span class="figbox optfig">${o.fig}</span><span class="rodesc">${escapeHtml(o.text)}</span></span>`
+        : escapeHtml(o.text);
+      return `<div class="ro ${cls}">${"ABCDE"[oi]}. ${body}${w}</div>`;
     }).join("");
     const flagTag = state.view.flagged && state.view.flagged.has(i) ? " · ragu-ragu" : "";
     div.innerHTML =
       `<div class="tag">Soal ${i + 1} · ${q.sec}${flagTag} <button class="link-btn" data-ai="${i}" type="button">💬 Tanya AI</button></div>
-       <div class="rq">${escapeHtml(q.q)}</div>
+       <div class="rq">${escapeHtml(q.q)}${q.fig ? `<div class="qfig">${q.fig}</div>` : ""}</div>
        ${opts}
        <div class="exp"><b>Pembahasan:</b> ${escapeHtml(q.exp)}</div>`;
     box.appendChild(div);
@@ -497,7 +536,7 @@ function buildSystem(q, sel) {
     "",
     "Konteks soal yang sedang didiskusikan:",
     "Subtes: " + q.sec,
-    "Soal: " + q.q,
+    "Soal: " + q.q + (q.fig ? " [Soal figural bergambar; teks pilihan di bawah mendeskripsikan gambar tiap opsi.]" : ""),
     q.opts.map((o, oi) => "ABCDE"[oi] + ". " + o.text).join("\n"),
     "Jawaban kunci: " + "ABCDE"[kunciIdx],
     "Jawaban pengguna: " + (sel === undefined ? "(tidak dijawab)" : "ABCDE"[sel]),

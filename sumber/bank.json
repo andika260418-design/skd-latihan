@@ -1123,6 +1123,34 @@
    "explanation": "Langkah 1 — Menetapkan informasi awal Raka di posisi 4 membuat Tegar hanya mungkin di 5 atau 6. Langkah 2 — Menggabungkan aturan Jika Tegar di 5, posisi 6 tidak dapat diisi Putri (harus di kiri Raka) atau Ulfa (bukan ujung). Posisi 6 juga tidak dapat diisi anggota blok Sinta–Qori karena posisi 5 sudah ditempati Tegar. Langkah 3 — Memeriksa hasil Maka Tegar harus di 6. Kedua penempatan sah pada tabel membuktikan bahwa posisi 6 dapat dipakai. Kesimpulan Jawaban yang benar adalah D: 6."
   },
   {
+   "no": 11,
+   "question": "Jika 2/3 dari suatu bilangan adalah 18, berapa bilangan tersebut?",
+   "options": [
+    {
+     "letter": "A",
+     "text": "24"
+    },
+    {
+     "letter": "B",
+     "text": "26"
+    },
+    {
+     "letter": "C",
+     "text": "27"
+    },
+    {
+     "letter": "D",
+     "text": "28"
+    },
+    {
+     "letter": "E",
+     "text": "30"
+    }
+   ],
+   "answer": "C",
+   "explanation": "Soal ini berkaitan dengan pecahan sebagai bagian dari suatu bilangan. Jika 2/3 dari suatu bilangan adalah 18, maka bilangan tersebut = 18 ÷ 2/3 = 18 × 3/2 = 27. Periksa: 2/3 × 27 = 18. Jadi, bilangan tersebut adalah 27."
+  },
+  {
    "no": 12,
    "question": "Pengelola gudang menyusun dua rencana pengemasan. Jumlah barang pada setiap rencana dihitung dari banyaknya paket dikalikan isi setiap paket. Manakah pasangan rencana yang memuat jumlah barang yang sama?",
    "options": [

@@ -35,7 +35,7 @@
     const a = R(3, 18), d = R(2, 9);
     const t = [0, 1, 2, 3, 4].map((i) => a + i * d);
     const next = a + 5 * d;
-    const p = pack(num(next), [next + d, next - d, next + 1, next - 2, next + 2].map(num));
+    const p = pack(num(next), [next + d, next - d, next + 1, next - 1, next + 2, next - 2, next + d + 1, next - d - 1].map(num));
     return {
       q: `Perhatikan barisan berikut: ${t.map(num).join(", ")}, .... Bilangan berikutnya adalah ...`,
       opts: p.opts, ans: p.ans,
@@ -84,6 +84,8 @@
       rp(final + 5000),
       rp(final - 5000),
       rp(H - (H * p2) / 100),
+      rp(final + 10000),
+      rp(final - 10000),
     ]);
     return {
       q: `Sebuah barang berharga ${rp(H)} mendapat diskon ${p1}%, kemudian diskon lagi ${p2}% dari harga yang sudah didiskon. Berapa harga yang harus dibayar?`,
@@ -126,11 +128,11 @@
   // 7. Kecepatan berpapasan
   function berpapasan() {
     const v1 = R(8, 16) * 5, v2 = R(8, 16) * 5;
-    const jam = R(2, 4);
+    const jam = R(3, 5);
     const jarak = (v1 + v2) * jam;
     const p = pack(jam + " jam", [
       jam + 1 + " jam", jam - 1 + " jam", jam + 2 + " jam",
-      Math.max(1, jam - 2) + " jam", (jam * 2) + " jam",
+      jam - 2 + " jam", (jam * 2) + " jam",
     ]);
     return {
       q: `Kota A dan B berjarak ${num(jarak)} km. Kendaraan pertama berangkat dari A dengan kecepatan ${v1} km/jam, kendaraan kedua berangkat bersamaan dari B dengan kecepatan ${v2} km/jam menuju A. Berapa jam kemudian keduanya berpapasan?`,
@@ -181,7 +183,7 @@
     const terms = [a];
     for (let i = 0; i < 4; i++) terms.push(terms[i] + (i % 2 === 0 ? d1 : d2));
     const next = terms[4] + d1;
-    const p = pack(num(next), [next + d2, next - d1, next + 2, next - 2, terms[4] + d2].map(num));
+    const p = pack(num(next), [next + d1, next - d1, next + d2, next - d2, next + 1, next - 1, next + 2, next - 2].map(num));
     return {
       q: `Perhatikan barisan berikut: ${terms.map(num).join(", ")}, .... Bilangan berikutnya adalah ...`,
       opts: p.opts, ans: p.ans,
@@ -267,69 +269,6 @@
     soalAnalogiRaw,
     soalBakuRaw,
   ];
-
-  // ===== TWK: pool fakta kisi-kisi resmi (Pancasila, UUD 1945, NKRI, bela negara, integritas, bahasa) =====
-  const TWK_FACTS = [
-    { s: "Rumusan Pancasila yang sah dan resmi tertulis di dalam ...", ok: "Pembukaan UUD NRI Tahun 1945 alinea keempat", ng: ["Piagam Jakarta", "Pidato Soekarno 1 Juni 1945", "Keputusan MPR Nomor II/MPR/1978"], e: "Rumusan Pancasila yang sah tercantum dalam Pembukaan UUD NRI 1945 alinea keempat, disahkan PPKI pada 18 Agustus 1945." },
-    { s: "Lembaga yang pertama kali membahas rancangan dasar negara adalah ...", ok: "BPUPKI", ng: ["PPKI", "KNIP", "Panitia Sembilan"], e: "BPUPKI (Dokuritsu Junbi Cosakai) dibentuk 29 April 1945; sidang pertamanya membahas dasar negara." },
-    { s: "BPUPKI diketuai oleh ...", ok: "dr. K.R.T. Radjiman Wedyodiningrat", ng: ["Ir. Soekarno", "Mohammad Hatta", "Mr. Achmad Soebardjo"], e: "BPUPKI dipimpin dr. Radjiman Wedyodiningrat, dengan wakil R.P. Soeroso." },
-    { s: "BPUPKI dibentuk pada tanggal ...", ok: "29 April 1945", ng: ["1 Juni 1945", "22 Juni 1945", "17 Agustus 1945"], e: "BPUPKI dibentuk 29 April 1945 oleh pemerintah pendudukan Jepang." },
-    { s: "Piagam Jakarta disepakati oleh Panitia Sembilan pada ...", ok: "22 Juni 1945", ng: ["18 Agustus 1945", "1 Juni 1945", "16 Juli 1945"], e: "Piagam Jakarta disusun Panitia Sembilan sebagai rumusan dasar negara pertama, 22 Juni 1945." },
-    { s: "PPKI mengesahkan UUD 1945 serta memilih presiden dan wakil presiden pada ...", ok: "18 Agustus 1945", ng: ["17 Agustus 1945", "22 Juni 1945", "29 Agustus 1945"], e: "Sidang PPKI 18 Agustus 1945 mengesahkan UUD 1945 dan memilih Soekarno-Hatta sebagai presiden dan wakil presiden." },
-    { s: "Naskah proklamasi diketik oleh ...", ok: "Sayuti Melik", ng: ["Ahmad Soebardjo", "Mohammad Yamin", "Sukarni"], e: "Teks proklamasi hasil rumusan Soekarno, Hatta, dan Achmad Soebardjo diketik Sayuti Melik." },
-    { s: "Proklamasi kemerdekaan RI dibacakan di ...", ok: "Jalan Pegangsaan Timur Nomor 56, Jakarta", ng: ["Lapangan Ikada, Jakarta", "Gedung Merdeka, Bandung", "Rengasdengklok"], e: "Proklamasi dibacakan Soekarno dibantu Hatta di Jalan Pegangsaan Timur No. 56 Jakarta, 17 Agustus 1945." },
-    { s: "Sila ketiga Pancasila bergambar ...", ok: "pohon beringin", ng: ["rantai", "kepala banteng", "padi dan kapas"], e: "Pohon beringin (tempat berteduh) melambangkan sila ke-3, Persatuan Indonesia." },
-    { s: "Lambang sila kelima Pancasila adalah ...", ok: "padi dan kapas", ng: ["kepala banteng", "bintang", "pohon beringin"], e: "Padi dan kapas (pangan dan sandang) melambangkan sila ke-5, Keadilan Sosial." },
-    { s: "Rantai pada lambang Pancasila melambangkan ...", ok: "persaudaraan yang kokoh dan sederajat", ng: ["keadilan sosial bagi seluruh rakyat", "musyawarah pengambilan keputusan", "pelindung keagamaan"], e: "Rantai dari cincin segi empat dan bulat melambangkan generasi manusia yang sejenis, sama kuat, dan saling dibutuhkan." },
-    { s: "Kepala banteng pada lambang Pancasila melambangkan ...", ok: "musyawarah untuk mufakat", ng: ["kekuasaan yang abadi", "pangan dan sandang", "keberanian menghadapi musuh"], e: "Kepala banteng (sosial) melambangkan sila ke-4, musyawarah-perwakilan yang dipimpin hikmat kebijaksanaan." },
-    { s: "Semboyan Bhinneka Tunggal Ika berasal dari kitab ...", ok: "Sutasoma", ng: ["Arjunawiwaha", "Negarakertagama", "Ramayana"], e: "Bhinneka Tunggal Ika ditulis Mpu Tantular dalam Kakawin Sutasoma pada zaman Majapahit." },
-    { s: "Peringatan Sumpah Pemuda jatuh setiap ...", ok: "28 Oktober", ng: ["20 Mei", "17 Agustus", "1 Juni"], e: "Sumpah Pemuda diikrarkan pada penutupan Kongres Pemuda II, 28 Oktober 1928." },
-    { s: "Kongres Pemuda II yang melahirkan Sumpah Pemuda berlangsung tahun ...", ok: "1928", ng: ["1926", "1930", "1945"], e: "Kongres Pemuda II berlangsung 27-28 Oktober 1928 di Jakarta." },
-    { s: "Kedaulatan berada di tangan rakyat dan dilaksanakan menurut UUD diatur dalam ...", ok: "Pasal 1 ayat (2)", ng: ["Pasal 27 ayat (1)", "Pasal 30 ayat (1)", "Pasal 33 ayat (2)"], e: "Pasal 1 ayat (2) hasil perubahan UUD: kedaulatan berada di tangan rakyat dan dilaksanakan menurut Undang-Undang Dasar." },
-    { s: "Pasal 27 ayat (1) UUD NRI 1945 mengatur tentang ...", ok: "persamaan kedudukan dalam hukum dan pemerintahan", ng: ["hak hidup dan hak mempertahankan kehidupan", "kebebasan memeluk agama", "perekonomian nasional"], e: "Pasal 27 ayat (1): segala warga negara bersamaan kedudukannya dalam hukum dan pemerintahan." },
-    { s: "Hak hidup serta hak mempertahankan kehidupan dan penghidupan dijamin dalam Pasal ...", ok: "28A", ng: ["28E", "30", "34"], e: "Pasal 28A: tiap-tiap orang berhak hidup serta berhak mempertahankan kehidupan dan kehidupannya." },
-    { s: "Kebebasan memeluk agama dan beribadat menurut agamanya dijamin dalam ...", ok: "Pasal 28E ayat (1)", ng: ["Pasal 27 ayat (2)", "Pasal 30 ayat (2)", "Pasal 31 ayat (3)"], e: "Pasal 28E ayat (1): setiap orang bebas memeluk agama dan beribadat menurut agamanya." },
-    { s: "Warga negara berhak dan wajib ikut serta dalam upaya pembela negara diatur dalam ...", ok: "Pasal 27 ayat (3)", ng: ["Pasal 28F ayat (1)", "Pasal 31 ayat (1)", "Pasal 32"], e: "Pasal 27 ayat (3) adalah landasan utama bela negara bagi setiap warga negara." },
-    { s: "Cabang produksi yang penting bagi negara dikuasai oleh negara diatur dalam ...", ok: "Pasal 33 ayat (2)", ng: ["Pasal 34 ayat (1)", "Pasal 30 ayat (5)", "Pasal 28H ayat (3)"], e: "Pasal 33 ayat (2): cabang produksi yang penting dan menguasai hajat hidup orang banyak dikuasai oleh negara." },
-    { s: "Fakir miskin dan anak terlantar dipelihara oleh negara diatur dalam ...", ok: "Pasal 34 ayat (1)", ng: ["Pasal 33 ayat (1)", "Pasal 30 ayat (1)", "Pasal 28D ayat (3)"], e: "Pasal 34 ayat (1): fakir miskin dan anak terlantar dipelihara oleh negara." },
-    { s: "Hak setiap warga negara untuk mendapatkan pendidikan diatur dalam ...", ok: "Pasal 31 ayat (1)", ng: ["Pasal 32", "Pasal 33 ayat (3)", "Pasal 28I ayat (4)"], e: "Pasal 31 ayat (1): setiap warga negara berhak untuk mendapat pendidikan." },
-    { s: "Ketentuan bahwa Indonesia adalah negara hukum tercantum dalam ...", ok: "Pasal 1 ayat (3)", ng: ["Pasal 1 ayat (1)", "Pasal 27 ayat (2)", "Pasal 29 ayat (1)"], e: "Pasal 1 ayat (3): negara Indonesia adalah negara hukum." },
-    { s: "Bentuk negara Indonesia ditetapkan dalam ...", ok: "Pasal 1 ayat (1): kesatuan yang berbentuk republik", ng: ["Pasal 1 ayat (3): negara hukum", "Pasal 2: MPR", "Pasal 37: amandemen UUD"], e: "Pasal 1 ayat (1): Negara Indonesia ialah kesatuan yang berbentuk republik." },
-    { s: "Fungsi DPR menurut Pasal 20A UUD NRI 1945 meliputi ...", ok: "legislasi, anggaran, dan pengawasan", ng: ["eksekusi, legislasi, dan yudikasi", "mengubah dan menetapkan UUD", "memilih presiden dan wakil presiden"], e: "Pasal 20A: DPR memiliki fungsi legislasi, fungsi anggaran, dan fungsi pengawasan." },
-    { s: "Masa jabatan Presiden RI menurut UUD NRI 1945 adalah ...", ok: "5 tahun, sesudahnya dapat dipilih kembali hanya untuk satu kali masa jabatan", ng: ["4 tahun dan dapat dipilih kembali tanpa batas", "6 tahun dan tidak dapat dipilih kembali", "7 tahun dan dapat dipilih dua kali"], e: "Pasal 7: presiden dijabat selama 5 tahun dan sesudahnya dapat dipilih kembali dalam jabatan yang sama, hanya untuk satu kali masa jabatan." },
-    { s: "Wawasan Nusantara adalah ...", ok: "cara pandang bangsa Indonesia tentang diri dan lingkungannya sebagai satu kesatuan", ng: ["doktrin militer untuk menguasai wilayah", "ideologi terbuka yang mengikuti zaman", "politik luar negeri yang pasif"], e: "Wawasan Nusantara memandang wilayah Indonesia sebagai satu kesatuan politik, ekonomi, sosial budaya, dan pertahanan-keamanan." },
-    { s: "Asas politik luar negeri Indonesia adalah ...", ok: "bebas dan aktif", ng: ["berpihak pada blok timur", "netral pasif", "ekspansif"], e: "Politik bebas aktif: tidak memihak blok mana pun dan aktif berusaha menciptakan perdamaian dunia." },
-        { s: "Zona Integritas adalah prasyarat untuk meraih predikat ...", ok: "WBK (Wilayah Bebas dari Korupsi)", ng: ["WTP (Wajar Tanpa Pengecualian)", "ISO 9001", "e-Kinerja"], e: "Zona Integritas menuju WBK, dilanjutkan menuju WBBM (Wilayah Birokrasi Bersih dan Melayani)." },
-    { s: "Nilai dasar ASN BerAKHLAK terdiri atas ...", ok: "Berorientasi Pelayanan, Akuntabel, Kompeten, Harmonis, Loyal, Adaptif, Kolaboratif", ng: ["Berorientasi Pelayanan, Amanah, Kreatif, Harmonis, Loyal, Adaptif, Kolaboratif", "Berorientasi Publik, Akuntabel, Kompeten, Harmonis, Loyal, Aktif, Kooperatif", "Berorientasi Pelayanan, Akuntabel, Kompetitif, Harmonis, Loyal, Adaptif, Komunikatif"], e: "BerAKHLAK ditetapkan melalui SE Menteri PANRB Nomor 20 Tahun 2021 sebagai nilai dasar ASN." },
-    { s: "Empat pilar kebangsaan Indonesia adalah ...", ok: "Pancasila, UUD 1945, NKRI, dan Bhinneka Tunggal Ika", ng: ["Pancasila, UUD 1945, MPR, dan DPD", "Pancasila, GBHN, NKRI, dan Trisakti", "Pancasila, konstitusi, pembangunan, dan demokrasi"], e: "Empat pilar kebangsaan: Pancasila, UUD 1945, Negara Kesatuan RI, dan semboyan Bhinneka Tunggal Ika." },
-    { s: "Hari Lahir Pancasila diperingati setiap ...", ok: "1 Juni", ng: ["17 Agustus", "22 Juni", "18 Agustus"], e: "Pada 1 Juni 1945 Ir. Soekarno berpidato menyampaikan konsep dasar negara; 1 Juni diperingati sebagai Hari Lahir Pancasila." },
-    { s: "Hari Kesaktian Pancasila diperingati setiap ...", ok: "1 Oktober", ng: ["10 November", "5 Oktober", "22 Juni"], e: "1 Oktober diperingati sebagai Hari Kesaktian Pancasila." },
-    { s: "Lambang negara Indonesia adalah ...", ok: "Garuda Pancasila dengan semboyan Bhinneka Tunggal Ika", ng: ["Bendera Merah Putih dengan bintang emas", "Garuda dengan semboyan Tut Wuri Handayani", "Pohon beringin dengan pita Indonesia Raya"], e: "Lambang negara: Garuda Pancasila, memegang pita dengan semboyan Bhinneka Tunggal Ika." },
-    { s: "Peristiwa Rengasdengklok dilakukan golongan muda untuk ...", ok: "mengamankan Soekarno-Hatta agar proklamasi tidak lewat jalur PPKI", ng: ["membatalkan perjanjian Kalijati", "merespons ultimatum Sekutu", "mengagalkan perundingan Roem-Royen"], e: "Pada 16 Agustus 1945 golongan muda membawa Soekarno-Hatta ke Rengasdengklok agar proklamasi segera dilakukan tanpa menunggu PPKI." },
-    { s: "Konferensi Meja Bundar (KMB) yang mengakui kedaulatan RI berlangsung di ...", ok: "Den Haag, Belanda", ng: ["Jakarta, Indonesia", "Genewa, Swiss", "Kapal Perang Renville"], e: "KMB berlangsung Agustus-Desember 1949 di Den Haag; kedaulatan diakui 27 Desember 1949." },
-    { s: "Salah satu wujud bela negara bagi warga sipil adalah ...", ok: "mengikuti pendidikan wajib bela negara", ng: ["diwajibkan masuk dinas militer penuh", "membentuk tentara swasta", "ditugaskan perang ke luar negeri"], e: "Pasal 30 ayat (1): tiap warga negara berhak dan wajib ikut usaha pertahanan dan keamanan; salah satu wujudnya lewat pendidikan bela negara." },
-    { s: "Penulisan yang sesuai kaidah kata baku adalah ...", ok: "praktik", ng: ["praktek", "practek", "practice"], e: "Bentuk baku menurut KBBI adalah praktik." },
-    { s: "Kata baku dari bentuk 'analisa' adalah ...", ok: "analisis", ng: ["analysis", "analista", "analise"], e: "Kata baku: analisis." },
-    { s: "Penulisan baku untuk 'resiko' adalah ...", ok: "risiko", ng: ["risk", "risko", "resikko"], e: "Kata baku: risiko." },
-    { s: "Bela negara bertujuan menjaga ...", ok: "kedaulatan negara, keutuhan wilayah, dan keselamatan sebangsa setanah air", ng: ["pangkat dan bintang jasa bagi peserta", "kepentingan negara lain", "monopoli perdagangan senjata"], e: "Bela negara bertujuan menjaga kedaulatan negara, keutuhan wilayah, serta keselamatan sebangsa setanah air." },
-  ];
-
-  function buildTWK(f, i) {
-    const p = packN(f.ok, f.ng, 4);
-    return {
-      q: f.s, opts: p.opts, ans: p.ans, exp: f.e,
-      id: "twkgen-" + i + "-" + Math.random().toString(36).slice(2, 7),
-    };
-  }
-  function generateTWK(n) {
-    const order = shuffle(TWK_FACTS.map((_, i) => i));
-    const out = [];
-    for (let k = 0; k < n; k++) {
-      const idx = order[k % order.length];
-      out.push(buildTWK(TWK_FACTS[idx], idx));
-    }
-    return out;
-  }
 
   // ===== TKP: template situasi ASN (pelayanan publik, jejaring kerja, sosial budaya, TIK, profesionalisme, anti-radikalisme) =====
   const NAMA = ["Bu Ratna", "Pak Heru", "Sinta", "Dewi", "Rian", "Nia", "Bu Wulan", "Pak Joko", "Lina", "Yoga"];
@@ -440,14 +379,93 @@
        "Mengabulkan dan meminta bayaran kecil",
        "Melaporkannya kepada pimpinan tanpa memberi kesempatan penjelasan"],
       "Disiplin & integritas: absen mewakili orang lain adalah pelanggaran; jalur resminya adalah izin."); },
+    () => {
+      return tkpRaw("Instansi kamu ditunjuk menjalin kerja sama dengan lembaga mitra untuk program layanan masyarakat. Mitra tersebut pernah kecewa karena komunikasi dengan instansi kamu lambat dan janjinya tidak tertulis. Sikap kamu ...",
+      ["Mendengar keberatan mitra, menyepakati peran dan tenggat secara tertulis, lalu menetapkan narahubung tetap",
+       "Menjelaskan bahwa kejadian lalu bukan kesalahanmu dan memulai kerja sama dari awal",
+       "Menyusun jadwal kerja sama sendiri tanpa perlu membahas keberatan mitra",
+       "Menunggu mitra menghubungi lebih dulu karena mereka yang berkepentingan",
+       "Melaporkan bahwa mitra sulit diajak kerja sama tanpa berupaya memperbaiki komunikasi"],
+      "Jejaring kerja: kepercayaan dibangun dengan mendengar, kesepakatan tertulis, dan komunikasi yang jelas."); },
+    () => {
+      return tkpRaw("Warga sebuah kampung menolak dipindahkan ke hunian sementara setelah bencana karena menurut adat mereka tanah leluhur tidak boleh ditinggalkan. Padahal lokasi lama rawan longsor. Sikap kamu ...",
+      ["Menghormati keyakinan warga, melibatkan tokoh adat, dan mencari solusi yang aman tanpa merendahkan tradisi",
+       "Menjelaskan risiko longsor dan tetap membujuk warga agar segera pindah",
+       "Meminta pimpinan memerintahkan warga pindah karena alasan keselamatan",
+       "Membiarkan warga bertahan karena menghormati adat mereka",
+       "Menyebut tradisi warga sebagai penghambat program"],
+      "Sosial budaya: solusi masalah publik perlu peka terhadap nilai budaya dan partisipatif."); },
+    () => {
+      return tkpRaw("Kamu hendak menyusun laporan kinerja yang datanya memuat informasi pribadi warga. Rekan menyarankan memakai aplikasi AI daring agar cepat, cukup mengunggah seluruh berkas ke aplikasi tersebut. Sikap kamu ...",
+      ["Memanfaatkan AI untuk menyusun kerangka, tetapi mengolah data pribadi secara aman dan memeriksa ulang hasilnya",
+       "Tidak memakai AI sama sekali dan menyusun seluruh laporan secara manual",
+       "Mengunggah berkas setelah menghapus nama warga, tanpa memeriksa keamanan aplikasi",
+       "Mengunggah seluruh berkas karena aplikasinya populer dan rekan sudah memakainya",
+       "Mengunggah data lalu menyalahkan rekan bila terjadi kebocoran"],
+      "Profesionalisme: teknologi dimanfaatkan untuk efektivitas dengan tetap menjaga keamanan data pribadi dan akurasi."); },
+    () => {
+      return tkpRaw("Di grup warga tempat kamu menjadi anggota, tersebar video yang memancing kemarahan terhadap kelompok agama tertentu. Video itu belum jelas sumbernya dan beberapa warga mulai saling menyerang. Sikap kamu ...",
+      ["Mengingatkan warga untuk memverifikasi, membagikan klarifikasi dari sumber resmi, dan melaporkan konten provokatif",
+       "Mengirim pesan agar berhenti berdebat tanpa memeriksa kebenaran video",
+       "Keluar dari grup agar tidak terlibat",
+       "Membiarkan karena takut dianggap menghakimi",
+       "Ikut membagikan video agar warga lain tahu"],
+      "Anti radikalisme: hoaks SARA perlu diverifikasi, diklarifikasi, dan dilaporkan, bukan disebarkan atau dibiarkan."); },
+    () => {
+      return tkpRaw("Rekan kerja satu ruangan mulai sering menyebut kelompok lain sebagai musuh dan mengajak anggota tim menjauhi rekan yang berbeda keyakinan. Ia juga mengirim konten ajakan bermusuhan di grup kerja. Sikap kamu ...",
+      ["Menegurnya secara pribadi dengan santun, menolak ajakan tersebut, dan melaporkan ke atasan bila berlanjut",
+       "Tidak ikut ajakannya dan melaporkan konten itu ke atasan tanpa membicarakannya lebih dulu",
+       "Mengingatkannya di depan tim agar anggota lain tidak terpengaruh",
+       "Mendiamkan karena itu urusan pribadi rekan",
+       "Ikut menjauhi rekan yang berbeda keyakinan agar tim tetap kompak"],
+      "Anti radikalisme: sikap tegas menolak ajakan intoleran, menegur dengan santun, dan melapor bila mengarah pada radikalisme."); },
+    () => {
+      return tkpRaw("Kamu mengetahui seorang remaja di lingkunganmu mulai mengagumi konten ajakan kekerasan atas nama kelompok dan menutup diri dari keluarga. Ia belum melakukan tindakan apa pun, tetapi beberapa temannya mulai terpengaruh. Sikap kamu ...",
+      ["Mendekatinya dengan empati, melibatkan keluarga dan tokoh setempat, mengarahkannya ke kegiatan positif, serta melapor ke pihak berwenang bila ada indikasi radikalisasi",
+       "Mengingatkan keluarganya untuk mengawasi dan melaporkan ke aparat setempat",
+       "Membiarkan karena belum ada tindakan yang melanggar hukum",
+       "Menjauhinya agar tidak ikut terpengaruh",
+       "Menyebarkan identitas remaja di media sosial agar warga waspada"],
+      "Anti radikalisme: pencegahan mengutamakan pendekatan persuasif, peran keluarga dan tokoh, kegiatan positif, serta koordinasi dengan pihak berwenang."); },
   ];
 
-  // buat n soal TKP baru
+  // aspek tiap template (urutan sama dengan TKP_TEMPLATES) agar distribusi aspek seimbang
+  const TKP_ASPECT_OF = [
+    "pelayanan publik", "pelayanan publik", "pelayanan publik",
+    "jejaring kerja", "jejaring kerja",
+    "sosial budaya", "sosial budaya",
+    "tik", "tik", "tik",
+    "profesionalisme", "profesionalisme",
+    "jejaring kerja", "sosial budaya", "profesionalisme",
+    "anti radikalisme", "anti radikalisme", "anti radikalisme",
+  ];
+
+  // ===== pendaftaran pool TIU (dipakai komposisi-tiu.js) =====
+  const POOL = (window.SKD_TIU_POOL = window.SKD_TIU_POOL || {});
+  POOL.deret = [aritmetika, bertingkat, kelipatan, selangSeling];
+  POOL.berhitung = [diskon, untung, pecahan];
+  POOL.cerita = [berbalik, berpapasan, umur];
+
+  // buat n soal TKP baru — semua aspek kisi-kisi (6 aspek) dibagi merata
   function generateTKP(n) {
-    const order = shuffle(TKP_TEMPLATES.map((_, i) => i));
+    const aspects = Array.from(new Set(TKP_ASPECT_OF));
+    const bags = {};
+    TKP_TEMPLATES.forEach((f, i) => {
+      const a = TKP_ASPECT_OF[i];
+      if (!bags[a]) bags[a] = [];
+      bags[a].push(f);
+    });
+    aspects.forEach((a) => shuffle(bags[a]));
+    const order = shuffle(aspects.slice());
     const out = [];
-    for (let k = 0; k < n; k++) out.push(TKP_TEMPLATES[order[k % order.length]]());
-    return out;
+    for (let k = 0; k < n; k++) {
+      const a = order[k % order.length];
+      if (!bags[a].length) bags[a] = shuffle(TKP_TEMPLATES.filter((_, i) => TKP_ASPECT_OF[i] === a));
+      const item = bags[a].pop()();
+      item.aspect = a;
+      out.push(item);
+    }
+    return shuffle(out);
   }
 
   window.SKD_GEN = {
@@ -467,7 +485,6 @@
       }
       return out;
     },
-    generateTWK,
     // hanya numerik (dipakai modul kisi.js untuk campuran baru)
     generateNumerik(n) {
       const out = []; let last = -1;
