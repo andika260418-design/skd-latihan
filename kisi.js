@@ -148,7 +148,7 @@
     const net = ((1 + a / 100) * (1 - b / 100) - 1) * 100;
     const lab = (p) => (Math.abs(p) < 1e-9 ? "tidak berubah" : (p > 0 ? "naik " : "turun ") + (Math.round(Math.abs(p) * 10) / 10).toString().replace(".", ",") + "%");
     const ok = lab(net);
-    const p = pack(ok, [lab(a - b), lab(-(a - b)), "tidak berubah", lab(a + b)], 4);
+    const p = pack(ok, [lab(a - b), lab(-(a - b)), "tidak berubah", lab(a + b), lab(a), lab(-b), lab(a - b + 5), lab(2 * b - 5)], 4);
     return {
       q: "Harga sebuah barang naik " + a + "% pada bulan pertama, kemudian turun " + b + "% dari harga yang sudah naik itu pada bulan berikutnya. Perubahan harga akhir dibandingkan harga awal adalah ...",
       opts: p.opts, ans: p.ans,
@@ -164,7 +164,7 @@
     const total = (n1 * r1 + n2 * r2) / (n1 + n2);
     const fmt = (v) => (Math.round(v * 100) / 100).toString().replace(".", ",");
     const ok = fmt(total);
-    const p = pack(ok, [fmt((r1 + r2) / 2), fmt(r1), fmt(r2), fmt((r1 + r2) / 2 + 1)], 5);
+    const p = pack(ok, [fmt((r1 + r2) / 2), fmt(r1), fmt(r2), fmt((r1 + r2) / 2 + 1), fmt(total + 1), fmt(total - 1), fmt(r1 + 1)], 5);
     return {
       q: "Rata-rata nilai " + n1 + " siswa adalah " + r1 + ", sedangkan rata-rata " + n2 + " siswa lainnya adalah " + r2 + ". Rata-rata nilai gabungan seluruh siswa adalah ...",
       opts: p.opts, ans: p.ans,
